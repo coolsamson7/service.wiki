@@ -1,1 +1,83 @@
-Welcome to the service wiki!
+# Introduction
+
+# Service
+
+All services derive from a - tagging - interface Service. There are no technical restrictions on the nature of derived interfaces.
+It only has to be guaranteed that a client can establish a connection by an appropriate channel given the available information of the interface only.
+
+In case of spring rest services, this for example means, that all of the mapping information is available in from of appropriate annotations
+ 
+# Component
+
+A component 
+* is a mean to bundle similar services ( exposed by the same technical channel ) 
+* adds lifecycle methods to the component implementations, and
+* is responsible to register with a central component registry
+
+Lets look a the interface declaration:
+```
+interface Component : Service {
+    /**
+     * any startup code that will be executed on startup
+     */
+    fun startup()
+
+    /**
+     * any shutdown code executed while shutting down
+     */
+    fun shutdown()
+
+    /**
+     * the available addresses under which teh component can be called remotely
+     */
+    val addresses: List<ChannelAddress>
+
+    /**
+     * the component status
+     */
+    val status: ComponentStatus
+
+    /**
+     * the component health
+     */
+    val health: ComponentHealth
+}
+```
+As you can see, a component is a service as well, which makes sense, because some of the methods can and should be called from the outside as well ( like the health endpoint )
+
+A typical implemnation derives
+
+# Channel
+A channel covers the technical protocol needed for a remote access of all services of a particular component.
+Here is the interface definition.
+```
+interface Channel : MethodInterceptor, InvocationHandler {
+     /**
+      * return the supported [ComponentDescriptor]
+      */
+    val componentDescriptor: ComponentDescriptor<out Component>
+
+     /**
+      * return the channel name
+      */
+    val name : String
+
+     /**
+      * return the associated [ServiceAddress]
+      */
+    val address : ServiceAddress
+
+     /**
+      * setup the channel details based on the supplied address
+      */
+    fun setup()
+
+     /**
+      * react to topology updates
+      *
+      * @param newAddress the new [ServiceAddress]
+      */
+    fun topologyUpdate(newAddress: ServiceAddress)
+}
+```
+Technically it is used as an invocation handler as part of the dynamic proxy logic.

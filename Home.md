@@ -45,7 +45,41 @@ interface Component : Service {
 ```
 As you can see, a component is a service as well, which makes sense, because some of the methods can and should be called from the outside as well ( like the health endpoint )
 
-A typical implemnation derives
+The derived interface needs to be marked with the annotation `ComponentInterface ` that is used to reference the appropriate services.
+**Example**:
+
+```
+@ComponentInterface(services = [TestService::class])
+interface TestComponent : com.serious.service.Component {
+   ...
+}
+```
+
+A typical implementation derives from `AbstractComponent` and typically looks like this
+```
+@ComponentHost(health = "/api/test-component/health")
+@RestController
+@RequestMapping(value = ["/api/test-component"])
+class TestComponentImpl : AbstractComponent(), TestComponent {
+    // implement TestComponent
+
+    ...
+
+    // implement Component
+
+    @ResponseBody
+    @GetMapping("/health")
+    override val health: ComponentHealth
+        get() = if (healthEndpoint.health().status === Status.UP) ComponentHealth.UP else ComponentHealth.DOWN
+
+
+   override val addresses: List<ChannelAddress>
+        get() = java.util.List.of(
+            ChannelAddress("rest", URI.create("http://$host:$port"))
+        )
+}
+```
+
 
 # Channel
 A channel covers the technical protocol needed for a remote access of all services of a particular component.

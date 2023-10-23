@@ -79,6 +79,20 @@ class TestComponentImpl : AbstractComponent(), TestComponent {
         )
 }
 ```
+Let's look at some details.
+
+`@ComponentHost` is used to mark component implementation and to specify an http endpoint that can be used to inspect the component health.
+In this example we simply return `ComponentHealth.UP' as long as the component is running.  We could also utilize other spring mechanisms such as an actuator `HealthEndpoint`.
+
+The spring annotations are used to implement or expose rest services. While this is quite handy, the framework does not make any assumptions.
+
+The most important call is `val addresses: List<ChannelAddress>` where applicable addresses are published to a component registry which will be read by other clients.
+
+Every address consists of 
+* the channel name ( here "rest" )
+* a corresponding uri, used to establish a connection
+
+In the case above 
 
 
 # Channel

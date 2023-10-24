@@ -288,8 +288,38 @@ It offers both synchronous and asynchronous message handling depending on the re
 An appropriate class `AbstractRestChannelCustomizer` is available that can be used to influence the channel construction.
 
 The following methods are exposed and can be called within the an `apply` method
-* TO
-* DO
+
+`fun uriProvider(factory : URIProviderFactory)`
+
+where a `URIProviderFactory ` is defined as:
+
+```
+interface URIProviderFactory {
+        /**
+         * Create and return a [URIProvider] for the given address
+         *
+         * @param address a [ServiceAddress]
+         * @return the provider
+         */
+        fun create(address :ServiceAddress) : URIProvider 
+}
+
+ abstract class URIProvider(var address :ServiceAddress) {
+        open fun update(newAddress :ServiceAddress) {
+            address = newAddress
+        }
+        abstract fun provide() : URI
+    }
+```
+
+Concrete classes are:
+- `psd
+
+
+### Dispatch Channel
+
+A channel named "dispatch" is a special rest channel that communicates with a single rest method that executes every single method call by serializing the request information ( service, method, arguments ) with an object stream and encoding it base64.
+The big advantage is that no additional annotations are required on interface level! 
 
 # ServiceManager
 

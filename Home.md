@@ -325,6 +325,48 @@ Concrete classes are:
 A channel named "dispatch" is a special rest channel that communicates with a single rest method that executes every single method call by serializing the request information ( service, method, arguments ) with an object stream and encoding it base64.
 The big advantage is that no additional annotations are required on interface level! 
 
+# Component Registry
+
+The interface `ComponentRegistry` describes the required protocol for a registry that keeps track of components.
+```
+/**
+ * A `ComponentRegistry` is a registry for components.
+ */
+interface ComponentRegistry {
+    /**
+     * register the specified component which has just started up
+     */
+    fun register(descriptor: ComponentDescriptor<Component>)
+
+    /**
+     * deregister the specified component which has just shut down
+     */
+    fun shutdown(descriptor: ComponentDescriptor<Component>)
+
+    /**
+     * return the list of registered service names
+     */
+    fun getServices() : List<String>
+
+    /**
+     * return the list of alive service instances 
+     */
+    fun getInstances(service: String): List<ServiceInstance>
+}
+
+```
+
+## ConsulComponentRegistry
+
+A concrete registry has been implemented based on consul and the respective spring support.
+
+Since consul requires specific rest health endpoints, the according health property needs to annotated with an appropriate `@GetMapping` 
+including the identical `health` property of the `@ComponentHost`.
+
+If you take a look at the consul ui, you will notice two things:
+* every component has a tag named "component"
+* the meta-data "channels" defines a comma-separated list of available channels in the form `<channel-name>(<uri>)`
+
 # ServiceManager
 
 The class `Servicemanager` is the central class in order to access services. The main functions are:

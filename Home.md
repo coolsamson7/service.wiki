@@ -202,5 +202,68 @@ Here we can see, that a rest-specific method `roundRobin()` is used to influence
 
 The second rest-specific method `customize(builder: WebClient.Builder): WebClient.Builder`
 is used to influence the `WebClient` construction.
-### Implementing channels
+## Implementing channels
+Channel implementations need to derive from `AbstractChannel` and are marked by the annotation `@RegisterChannel`.
+
+Let's take a look at some implementation details of the "rest" channel 
+
+Example:
+```
+@RegisterChannel("rest")
+open class RestChannel(channelManager: ChannelManager, componentDescriptor: ComponentDescriptor<out Component>, address: ServiceAddress)
+    : AbstractChannel(channelManager, componentDescriptor, address) {
+    // instance data
+
+    private var webClient: WebClient? = null
+    ...
+
+    // public
+
+    // customization methods, etc.
+
+    // implement MethodInterceptor
+
+    override fun invoke(invocation: MethodInvocation): Any {
+        return getRequest(invocation.method).execute(*invocation.arguments)
+    }
+
+    override fun setup() {
+        // fetch customizers
+
+        val channelCustomizers = channelManager.getChannelCustomizers<AbstractRestChannelCustomizer>(this)
+
+        // apply
+
+        for (channelCustomizer in channelCustomizers)
+            channelCustomizer.apply(this)
+
+        // add some defaults
+
+        var builder = WebClient.builder()
+            .baseUrl(...)
+            .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+            .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
+            // custom filters
+            .filter(...)
+
+        // webclient customization
+
+        for (channelCustomizer in channelCustomizers)
+            builder = channelCustomizer.customize(builder)
+
+        // done
+
+        webClient = builder.build()
+    }
+
+    override fun topologyUpdate(newAddress :ServiceAddress) {
+        ...
+
+        // super
+
+        super.topologyUpdate(newAddress) // for now...
+    }
+}
+```
+
 

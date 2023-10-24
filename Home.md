@@ -10,14 +10,14 @@ The basic design principle is to hide technical details - like concrete remoting
 
 **Channel** All services of a component are reachable via a channel as the technical medium. 
 
-**Component Registry* is a central registry that keeps track of all running ( and healthy ) components.
+**Component Registry** is a central registry that keeps track of all running ( and healthy ) components.
 
 Let's look at the details.
 
 
 # Service
 
-All services derive from a - tagging - interface Service. There are no technical restrictions on the nature of derived interfaces.
+All services derive from a - tagging - interface `Service`. There are no technical restrictions on the nature of derived interfaces.
 It only has to be guaranteed that a client can establish a connection by an appropriate channel given the available information of the interface only.
 
 In case of spring rest services, this for example means, that all of the mapping information is available in form of appropriate annotations
@@ -445,6 +445,26 @@ val handledException = manager.handleException(UndeclaredThrowableException(Null
 ```
 
 In this case, the null pointer is unwrapped and logged by three different methods. The resulting exception is the null pointer!
+
+The infrastructure already declares a central exception manager instance as a component.
+
+Handlers can be added by declaring subclasses of `AbstractExceptionHandler` and adding a `@RegisterExceptionHandler` annotation.
+**Example**:
+```
+@RegisterExceptionHandler
+class DefaultExceptionHandler : AbstractExceptionHandler() {
+   fun log(e: Throwable) {
+     ...
+   }
+}
+```
+
+Inside a handler the static method
+
+`ExceptionManager.proceed()`
+
+can be called to call the next applicable method in the current phase according to the class hierarchy.
+
 
 
    

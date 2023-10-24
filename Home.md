@@ -395,5 +395,57 @@ It is up the the individual channel implementations to implement this logic!
 
 ### Exception Manager
 
-The purpose of an exception manager is to handle caught exceptions appropriately. The idea is to 
+The purpose of an exception manager is to handle caught exceptions appropriately. The idea is to have a flexible mechanism that doesn't force you to decide early ( and hardcoded ) how to deal with exceptions but to leave it up to dynamically scanned handlers that contribute logic.
+
+An exception manager is able to register any number of so called handlers that define specific methods that deal with specific exception classes. Based on the inheritance hierarchy the most specific method ( or all registered ordered by their applicability ) is picked.
+
+Every exception will pass 4 phases ( which are also the name of the methods ):
+* `unwrap` unwrapping of exception wrappers like `UndeclaredThrowableException`
+* 'log' do any kind of logging
+* `handle` any additional logic how to deal with an exception
+* `wrap` wrapping an exception
+
+Let's look at an example:
+```
+class TestHandler : ExceptionManager.Handler {
+    // unwrap
+
+    fun unwrap(e : Throwable) : Throwable {
+        return e
+    }
+    fun unwrap(e : UndeclaredThrowableException) : Throwable  {
+        return ExceptionManager.proceed(e.undeclaredThrowable)
+    }
+
+    fun unwrap(e : InvocationTargetException) : Throwable {
+        return ExceptionManager.proceed(e.targetException)
+    }
+
+    // log
+
+    fun log(e : Throwable) {
+        println("log" + e.message)
+    }
+
+    fun log(e : Exception) {
+        ExceptionManager.proceed(e)
+    }
+
+    fun log(e : NullPointerException) {
+        ExceptionManager.proceed(e)
+    }
+}
+
+
+val manager = ExceptionManager()
+
+manager.register(TestHandler())
+
+val handledException = manager.handleException(UndeclaredThrowableException(NullPointerException()))
+```
+
+In this case, the null pointer is unwrapped and logged by three different methods. The resulting exception is the null pointer!
+
+
+   
 

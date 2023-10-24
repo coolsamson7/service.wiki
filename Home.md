@@ -265,6 +265,16 @@ open class RestChannel(channelManager: ChannelManager, componentDescriptor: Comp
     }
 }
 ```
+### RestChannel
+
+The class `RestChannel` defines a channel named "rest" which is based on the spring annotations and a `WebClient` as the technical building block. 
+It offers both synchronous and asynchronous message handling depending on the return values of methods ( e.g. `Flux`,`Mono` vs. literal types such as `String`.
+
+An appropriate class `AbstractRestChannelCustomizer` is available that can be used to influence the channel construction.
+
+The following methods are exposed and can be called within the an `apply` method
+* TO
+* DO
 
 # ServiceManager
 
@@ -292,5 +302,44 @@ The class `Servicemanager` is the central class in order to access services. The
 
 * `acquireLocalService` is used to fetch an appropriate service proxy for services that have the appropriate implementation in the class path. It will lead to an exception if this is not the case.
 * `acquireService` is used to fetch proxies for remote services. By adding the name of a preferred  channel, the use can pick between different possible implementations.
+
+## Exception handling
+As all things that can go wrong, usually do :-) we have to take care of exception handling.
+
+First idea is that we have to differentiate between two types of exceptions:
+* fatal exceptions, and
+* expected exceptions
+
+Expected exceptions are part of the normal method contract and have to be dealt with on a functional level.
+**Example**:
+```
+@ServiceInterface
+internal interface TestService : Service {
+    @Throws(ValidationException::class)
+    fun saveFoo: Foo()
+
+    ...
+}
+```
+
+Saving a `Foo` could lead to validation errors. In order to tell the system that this is a valid flow, we simply mark the method with a `@Throws` annotation.
+
+Fatal exceptions are exceptions which we cannot foresee and deal with appropriately. 
+
+For fatal exceptions a hierarchy of classes are provided:
+* `FatalException`
+** `ServerException`
+** `CommunicationException` 
+
+Fatal exception are all exceptions thrown by service calls in the same VM.
+
+Server exception originate from a remote service call.
+
+Communication exceptions originate from a failed remote call.
+
+
+
+### Exception Manager
+
 
 

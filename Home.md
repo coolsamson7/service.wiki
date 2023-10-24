@@ -1,4 +1,19 @@
 # Introduction
+This library is built upon spring ( core, mvc, cloud ) and tries to simplify the approach for typical architectures with distributed (micro)services that need to find and communicate with each other in a dynamic environment.
+The basic design principle is to hide technical details - like concrete remoting technologies - and keep the programmer api as simple as possible. This is mainly done by heavily relying on dynamic proxies that internally take care about discovery and remoting while still keeping a clean and easy outside interface.
+
+# Basic concepts
+
+**Service** are interfaces that describe a callable service in form of an interface. 
+
+**Component** are special interfaces that bundle a set of services which are exposed and can be called with a specific technology ( called channel ) . The concrete implementation takes care of registering in a central registry.
+
+**Channel** All services of a component are reachable via a channel as the technical medium. 
+
+**Component Registry* is a central registry that keeps track of all running ( and healthy ) components.
+
+Let's look at the details.
+
 
 # Service
 
@@ -327,19 +342,28 @@ Saving a `Foo` could lead to validation errors. In order to tell the system that
 Fatal exceptions are exceptions which we cannot foresee and deal with appropriately. 
 
 For fatal exceptions a hierarchy of classes are provided:
-* `FatalException`
-** `ServerException`
-** `CommunicationException` 
+```
+FatalException
+   ServerException
+   CommunicationException 
+```
 
 Fatal exception are all exceptions thrown by service calls in the same VM.
 
-Server exception originate from a remote service call.
+Server exceptions originate from a remote service call.
 
 Communication exceptions originate from a failed remote call.
 
+The exception handling logic is integrated in the dynamic proxies that are responsible for executing method calls.
 
+The following logic applies for all caught exceptions:
+- if the exception is part of the signature, it is simply rethrown
+- all other exceptions are wrapped in the correct fatal exception class and rethrown. Before that a central exception manager is asked to handle them appropriately ( see next chapter ) 
+- fatal exceptions are rethrown since the were already handled
+
+It is up the the individual channel implementations to implement this logic!
 
 ### Exception Manager
 
-
+The purpose of an exception manager is to handle caught exceptions appropriately. The idea is to 
 

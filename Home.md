@@ -5,7 +5,7 @@
 All services derive from a - tagging - interface Service. There are no technical restrictions on the nature of derived interfaces.
 It only has to be guaranteed that a client can establish a connection by an appropriate channel given the available information of the interface only.
 
-In case of spring rest services, this for example means, that all of the mapping information is available in from of appropriate annotations
+In case of spring rest services, this for example means, that all of the mapping information is available in form of appropriate annotations
  
 # Component
 
@@ -28,7 +28,7 @@ interface Component : Service {
     fun shutdown()
 
     /**
-     * the available addresses under which teh component can be called remotely
+     * the available addresses under which the component can be called remotely
      */
     val addresses: List<ChannelAddress>
 
@@ -81,7 +81,7 @@ class TestComponentImpl : AbstractComponent(), TestComponent {
 ```
 Let's look at some details.
 
-`@ComponentHost` is used to mark component implementation and to specify an http endpoint that can be used to inspect the component health.
+`@ComponentHost` is used to mark component implementations and to specify an http endpoint that can be used to inspect the component health.
 In this example we simply return `ComponentHealth.UP' as long as the component is running.  We could also utilize other spring mechanisms such as an actuator `HealthEndpoint`.
 
 The spring annotations are used to implement or expose rest services. While this is quite handy, the framework does not make any assumptions.
@@ -92,7 +92,9 @@ Every address consists of
 * the channel name ( here "rest" )
 * a corresponding uri, used to establish a connection
 
-In the case above 
+In the case above, we assume that a channel called "rest" is registered and that we expose services on the currently running port on the local host.
+
+If the servers are behind a load balancer we could as well return the cluster address.
 
 
 # Channel
@@ -129,3 +131,14 @@ interface Channel : MethodInterceptor, InvocationHandler {
 }
 ```
 Technically it is used as an invocation handler as part of the dynamic proxy logic.
+
+All channels are aware of a `ServiceAddress` which covers
+* the currently applicable service instances,
+and
+* the `URI`s that they expose.
+
+As in the section above service instances and `URI`s could deviate if we expose cluster addresses.
+
+It is up to a channel how to deal with multiple possible addresses. Implementations could allow client side load-balancing mechanisms or simply pick a random ( or first ) address.
+
+In any case channels are actively informed about topology changes, providing the newly computed service address, which gives them the chance to react accordingly ( e.g. picking a new address from the list if the old address has disappeared ) .

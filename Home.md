@@ -10,7 +10,11 @@ The basic design principle is to hide technical details - like concrete remoting
 
 **Channel** All services of a component are reachable via a channel as the technical medium. 
 
-**Component Registry** is a central registry that keeps track of all running ( and healthy ) components.
+**Component Registry** is a central registry that keeps track of all running ( and healthy ) components including their supported channels.
+
+Whenever a service is acquired from the framework, it will create a dynamic proxy connected via the correct channel to a remote service on basis of the current registered components in the registry. 
+Any changes in the topology ( e.g. died services ) that are recognized by failed health checks will be delegated to the channels automatically which will react accordingly.
+
 
 Let's look at the details.
 

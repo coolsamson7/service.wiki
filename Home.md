@@ -99,6 +99,7 @@ If the servers are behind a load balancer we could as well return the cluster ad
 
 # Channel
 A channel covers the technical protocol needed for a remote access of all services of a particular component.
+## Channel Interface
 Here is the interface definition.
 ```
 interface Channel : MethodInterceptor, InvocationHandler {
@@ -142,3 +143,64 @@ As in the section above service instances and `URI`s could deviate if we expose 
 It is up to a channel how to deal with multiple possible addresses. Implementations could allow client side load-balancing mechanisms or simply pick a random ( or first ) address.
 
 In any case channels are actively informed about topology changes, providing the newly computed service address, which gives them the chance to react accordingly ( e.g. picking a new address from the list if the old address has disappeared ) .
+## Customizing channels
+
+Every channel usually offers possibilities for customizations while being constructed.
+Use-Cases are:
+* adding authorization aspects
+* changing load-balancing mechanisms
+
+For this purpose, an interface `ChannelCustomizer` is available.
+```
+interface ChannelCustomizer<T : Channel> {
+    /**
+     * return the corresponding channel class that this builder is responsible for
+     */
+    val channelClass: Class<out Channel>
+
+    /**
+     * return true if this builder is responsible for a particular [Component]
+     */
+    fun isApplicable(component: Class<out Component>): Boolean
+
+    /**
+     * apply any inital customizations
+     *
+     * @param channel the [Channel]
+     * @return
+     */
+    fun apply(channel: T):Unit
+}
+``` 
+
+* `isApplicable` may be used to add different logic for different components ( think of authorization aspects ) 
+* `apply` is called with the concrete channel that typically offers public methods for customization purposes.
+
+Different channel types add the corresponding abstract base-classes.
+
+The customizers are registered by annotating an implementation with `@RegisterChannelCustomizer ` 
+
+**Example**:  
+
+```
+@RegisterChannelCustomizer(channel = RestChannel::class)
+class RestChannelCustomizer @Autowired constructor(channelManager: ChannelManager) : AbstractRestChannelCustomizer(channelManager) {
+    // implement AbstractRestChannelBuilder
+
+     override fun apply(channel: RestChannel) {
+         channel.roundRobin()
+     }
+
+    override fun customize(builder: WebClient.Builder): WebClient.Builder {
+        return builder.filter { clientRequest: ClientRequest, nextFilter: ExchangeFunction ->
+            nextFilter.exchange(clientRequest)
+        }
+    }
+}
+```
+Here we can see, that a rest-specific method `roundRobin()` is used to influence the load balancing method.
+
+The second rest-specific method `customize(builder: WebClient.Builder): WebClient.Builder`
+is used to influence the `WebClient` construction.
+### Implementing channels
+

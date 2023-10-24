@@ -266,4 +266,31 @@ open class RestChannel(channelManager: ChannelManager, componentDescriptor: Comp
 }
 ```
 
+# ServiceManager
+
+The class `Servicemanager` is the central class in order to access services. The main functions are:
+```
+  /**
+     * create a service proxy which will call the local implementation
+     *
+     * @param T the service type
+     * @param serviceClass the service class
+     * @return the proxy
+     */
+    fun <T : Service> acquireLocalService(serviceClass: Class<T>): T { ... }
+    
+   /**
+     * create a service proxy for a remote service. A proxy will be cerated even if no channels are registered.
+     *
+     * @param T the service type
+     * @param serviceClass the service class
+     * @param preferredChannel optional preferred channel name
+     * @return the proxy
+     */
+    fun <T : Service> acquireService(serviceClass: Class<T>, preferredChannel: String? = null): T { ... }
+```
+
+* `acquireLocalService` is used to fetch an appropriate service proxy for services that have the appropriate implementation in the class path. It will lead to an exception if this is not the case.
+* `acquireService` is used to fetch proxies for remote services. By adding the name of a preferred  channel, the use can pick between different possible implementations.
+
 

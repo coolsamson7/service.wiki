@@ -175,7 +175,7 @@ It is up to a channel how to deal with multiple possible addresses. Implementati
 
 In any case channels are actively informed about topology changes, providing the newly computed service address, which gives them the chance to react accordingly ( e.g. picking a new address from the list if the old address has disappeared ) .
 
-## Customizing channels
+## Customizatio
 
 Every channel usually offers possibilities for customizations while being constructed.
 Use-Cases are:
@@ -237,7 +237,7 @@ is used to influence the `WebClient` construction.
 
 ## Channel Implementations
 
-##+ RestChannel
+## RestChannel
 
 The class `RestChannel` defines a channel named "rest" which is based on the spring annotations and a `WebClient` as the technical building block. 
 It offers both synchronous and asynchronous message handling depending on the return values of methods ( e.g. `Flux`,`Mono` vs. literal types such as `String`.
@@ -276,7 +276,7 @@ Concrete classes are:
 
 ### Dispatch Channel
 
-A channel named "dispatch" is a special rest channel that communicates with a single rest method that executes every single method call by serializing the request information ( service, method, arguments ) with an object stream and encoding it base64.
+A channel named "dispatch" is a special rest channel - -it actually services from the class `RestChannel` that communicates with a single rest method that executes every single method call by serializing the request information ( service, method, arguments ) with an object stream and encoding it base64.
 The big advantage is that no additional annotations are required on interface level! 
 
 # Component Registry
@@ -351,6 +351,13 @@ The class `Servicemanager` is the central class in order to access services. The
 
 * `acquireLocalService` is used to fetch an appropriate service proxy for services that have the appropriate implementation in the class path. It will lead to an exception if this is not the case.
 * `acquireService` is used to fetch proxies for remote services. By adding the name of a preferred  channel, the use can pick between different possible implementations.
+
+Another way how to fetch service proxies is by injection by applying the annotation
+
+`@InjectService(val preferLocal: Boolean = false, val channel: String = "")`
+
+* `preferLocal` can be set to true to prefer local implementations, if available
+* 'channel' can be set to describe the required channel type
 
 ## Exception handling
 
@@ -546,7 +553,7 @@ If the channel accepts customization options, the should be applied here based o
 
 Any changes to a previously computed `ServiceAddress` will call this method in order to adapt to a new topology.
 A change is any change in the set of `URI`s. 
-The situation that the set of `URI`s is empty has been already covered by the framework, which will replace the specific channel with a `MissingCahnnel` implementation that will always throw an exception on being called!
+The situation that the set of `URI`s is empty has been already covered by the framework, which will replace the specific channel with a `MissingChannel` implementation that will always throw an exception on being called!
 
 **invoke**
 

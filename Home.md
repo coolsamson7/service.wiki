@@ -281,6 +281,8 @@ The big advantage is that no additional annotations are required on interface le
 
 # Component Registry
 
+## Interface
+
 The interface `ComponentRegistry` describes the required protocol for a registry that keeps track of components.
 ```
 /**
@@ -310,9 +312,9 @@ interface ComponentRegistry {
 
 ```
 
-## ComponentRegistry implementations
+## Implementations
 
-## ConsulComponentRegistry
+### ConsulComponentRegistry
 
 A concrete registry has been implemented based on consul and the respective spring support.
 

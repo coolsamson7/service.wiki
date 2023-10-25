@@ -237,7 +237,7 @@ is used to influence the `WebClient` construction.
 
 ## Implementations
 
-## RestChannel
+### RestChannel
 
 The class `RestChannel` defines a channel named "rest" which is based on the spring annotations and a `WebClient` as the technical building block. 
 It offers both synchronous and asynchronous message handling depending on the return values of methods ( e.g. `Flux`,`Mono` vs. literal types such as `String`.

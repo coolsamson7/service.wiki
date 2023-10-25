@@ -424,7 +424,7 @@ An exception manager is able to register any number of so called handlers that d
 
 Every exception will pass 4 phases ( which are also the name of the methods ):
 * `unwrap` unwrapping of exception wrappers like `UndeclaredThrowableException`
-* 'log' do any kind of logging
+* `log` do any kind of logging
 * `handle` any additional logic how to deal with an exception
 * `wrap` wrapping an exception
 

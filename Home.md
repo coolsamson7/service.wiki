@@ -175,7 +175,7 @@ It is up to a channel how to deal with multiple possible addresses. Implementati
 
 In any case channels are actively informed about topology changes, providing the newly computed service address, which gives them the chance to react accordingly ( e.g. picking a new address from the list if the old address has disappeared ) .
 
-## Customizatio
+## Customization
 
 Every channel usually offers possibilities for customizations while being constructed.
 Use-Cases are:
@@ -235,7 +235,7 @@ Here we can see, that a rest-specific method `roundRobin()` is used to influence
 The second rest-specific method `customize(builder: WebClient.Builder): WebClient.Builder`
 is used to influence the `WebClient` construction.
 
-## Channel Implementations
+## Implementations
 
 ## RestChannel
 

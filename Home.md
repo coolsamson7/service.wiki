@@ -118,8 +118,11 @@ If the servers are behind a load balancer we could as well return the cluster ad
 
 
 # Channel
+
 A channel covers the technical protocol needed for a remote access of all services of a particular component.
-## Channel Interface
+
+## Interface
+
 Here is the interface definition.
 ```
 interface Channel : MethodInterceptor, InvocationHandler {
@@ -225,66 +228,7 @@ is used to influence the `WebClient` construction.
 ## Implementing channels
 Channel implementations need to derive from `AbstractChannel` and are marked by the annotation `@RegisterChannel`.
 
-Let's take a look at some implementation details of the "rest" channel 
 
-Example:
-```
-@RegisterChannel("rest")
-open class RestChannel(channelManager: ChannelManager, componentDescriptor: ComponentDescriptor<out Component>, address: ServiceAddress)
-    : AbstractChannel(channelManager, componentDescriptor, address) {
-    // instance data
-
-    private var webClient: WebClient? = null
-    ...
-
-    // public
-
-    // customization methods, etc.
-
-    // implement MethodInterceptor
-
-    override fun invoke(invocation: MethodInvocation): Any {
-        return getRequest(invocation.method).execute(*invocation.arguments)
-    }
-
-    override fun setup() {
-        // fetch customizers
-
-        val channelCustomizers = channelManager.getChannelCustomizers<AbstractRestChannelCustomizer>(this)
-
-        // apply
-
-        for (channelCustomizer in channelCustomizers)
-            channelCustomizer.apply(this)
-
-        // add some defaults
-
-        var builder = WebClient.builder()
-            .baseUrl(...)
-            .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-            .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
-            // custom filters
-            .filter(...)
-
-        // webclient customization
-
-        for (channelCustomizer in channelCustomizers)
-            builder = channelCustomizer.customize(builder)
-
-        // done
-
-        webClient = builder.build()
-    }
-
-    override fun topologyUpdate(newAddress :ServiceAddress) {
-        ...
-
-        // super
-
-        super.topologyUpdate(newAddress) // for now...
-    }
-}
-```
 ### RestChannel
 
 The class `RestChannel` defines a channel named "rest" which is based on the spring annotations and a `WebClient` as the technical building block. 
@@ -440,7 +384,7 @@ The following logic applies for all caught exceptions:
 
 It is up the the individual channel implementations to implement this logic!
 
-### Exception Manager
+## Exception Manager
 
 The purpose of an exception manager is to handle caught exceptions appropriately. The idea is to have a flexible mechanism that doesn't force you to decide early ( and hardcoded ) how to deal with exceptions but to leave it up to dynamically scanned handlers that contribute logic.
 
@@ -512,7 +456,100 @@ Inside a handler the static method
 
 can be called to call the next applicable method in the current phase according to the class hierarchy.
 
+# Implementation details
 
+## Channel Implementation
 
-   
+Let's take a look at some implementation details of the "rest" channel as a blueprint for other channels.
+
+Example:
+```
+@RegisterChannel("rest")
+open class RestChannel(channelManager: ChannelManager, componentDescriptor: ComponentDescriptor<out Component>, address: ServiceAddress)
+    : AbstractChannel(channelManager, componentDescriptor, address) {
+    // instance data
+
+    private var webClient: WebClient? = null
+    ...
+
+    // public
+
+    // customization methods, etc.
+
+    // implement MethodInterceptor
+
+    override fun invoke(invocation: MethodInvocation): Any {
+        return ... // internal logic here
+    }
+
+    override fun setup() {
+        // fetch customizers
+
+        val channelCustomizers = channelManager.getChannelCustomizers<AbstractRestChannelCustomizer>(this)
+
+        // apply
+
+        for (channelCustomizer in channelCustomizers)
+            channelCustomizer.apply(this)
+
+        // add some defaults
+
+        var builder = WebClient.builder()
+            .baseUrl(...)
+            .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+            .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
+            // custom filters
+            .filter(...)
+
+        // webclient customization
+
+        for (channelCustomizer in channelCustomizers)
+            builder = channelCustomizer.customize(builder)
+
+        // done
+
+        webClient = builder.build()
+    }
+
+    override fun topologyUpdate(newAddress :ServiceAddress) {
+        ...
+
+        // super
+
+        super.topologyUpdate(newAddress) // for now...
+    }
+}
+```
+
+**setup**
+
+`setup` is used to implement any internal logic based on the - already set - `ServiceAddress`.
+If the channel accepts customization options, the should be applied here based on another channel specific `ChannelCustomizer`
+
+**topologyUpdate**
+
+Any changes to a previously computed `ServiceAddress` will call this method in order to adapt to a new topology.
+A change is any change in the set of `URI`s. 
+The situation that the set of `URI`s is empty has been already covered by the framework, which will replace the specific channel with a `MissingCahnnel` implementation that will always throw an exception on being called!
+
+**invoke**
+
+`invoke` is the final method that will execute a call. The parameter `MethodInvocation` has all the required information, which is
+* the interface
+* the method
+* the arguments
+
+Make sure that all technical exceptions are caught in a `try-catch` and delegated to the `ServiceManager`
+
+Example: 
+
+```
+ try {
+    return ...
+ }
+ catch(exception : Throwable) {
+    return manager.handleException(invocation.method, exception) // will throw actually!
+ }
+```
+
 

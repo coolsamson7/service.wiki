@@ -1,7 +1,9 @@
 # Introduction
 This library is built upon spring ( core, mvc, cloud ) and tries to simplify the approach for typical architectures with distributed (micro)services that need to find and communicate with each other in a dynamic environment.
+
 The basic design principle is to hide technical details - like concrete remoting technologies - and keep the programmer api as simple as possible. This is mainly done by heavily relying on dynamic proxies that internally take care about remoting while still keeping a clean and easy outside interface.
-Service registration and discovery is based on spring cloud mechanisms. A first - pluggable - implementation relies on consul.
+
+Service registration and discovery is based on existing spring cloud mechanisms. A first - pluggable - implementation relies on consul.
 
 # Basic concepts
 
@@ -327,7 +329,15 @@ If you take a look at the consul ui, you will notice two things:
 
 # ServiceManager
 
-The class `Servicemanager` is the central class in order to access services. The main functions are:
+The class `ServiceManager` is the central class in order to access services. 
+
+While starting up it will scan all beans in the package referenced by the configuration value `service.root` which has to be set accordingly ( e.g. application.yaml ).
+
+Once the configured web server has started it will begin by publishing local components with the registry.
+
+## API
+
+The main functions are:
 ```
   /**
      * create a service proxy which will call the local implementation
@@ -351,6 +361,8 @@ The class `Servicemanager` is the central class in order to access services. The
 
 * `acquireLocalService` is used to fetch an appropriate service proxy for services that have the appropriate implementation in the class path. It will lead to an exception if this is not the case.
 * `acquireService` is used to fetch proxies for remote services. By adding the name of a preferred  channel, the use can pick between different possible implementations.
+
+## Injection 
 
 Another way how to fetch service proxies is by injection by applying the annotation
 
@@ -478,6 +490,14 @@ Inside a handler the static method
 can be called to call the next applicable method in the current phase according to the class hierarchy.
 
 # Implementation details
+
+## ComponentRegistry Implementations
+
+Take a look at the existing consul implementation as a starting point. A crucial part is to add a watchdog for any changes reported by the external server. Whenever this happens, we need to inform the `ServiceRegistry` to deal with the changes by calling
+
+`fun update(newMap: MutableMap<String, List<ServiceInstance>>)`
+
+with the new map of service names and the corresponding list of available instances.
 
 ## Channel Implementation
 

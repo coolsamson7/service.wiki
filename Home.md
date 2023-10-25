@@ -25,7 +25,9 @@ Let's look at the details.
 All services derive from a - tagging - interface `Service`. There are no technical restrictions on the nature of derived interfaces.
 It only has to be guaranteed that a client can establish a connection by an appropriate channel given the available information of the interface only.
 
-In case of spring rest services, this for example means, that all of the mapping information is available in form of appropriate annotations
+In case of spring rest services, this for example means, that all of the mapping information is available in form of appropriate annotations.
+
+The service interface has to be annotated with `@ServiceInterface`. An optional string value is used as the name of the service. If not supplied, the fully qualified name of the service is used.
  
 # Component
 
@@ -35,6 +37,7 @@ A component
 * is responsible to register with a central component registry
 
 Lets look a the interface declaration:
+
 ```
 interface Component : Service {
     /**
@@ -65,15 +68,19 @@ interface Component : Service {
 ```
 As you can see, a component is a service as well, which makes sense, because some of the methods can and should be called from the outside as well ( like the health endpoint )
 
-The derived interface needs to be marked with the annotation `ComponentInterface ` that is used to reference the appropriate services.
+The derived interface needs to be marked with the annotation `@ComponentInterface ` that is used to reference the appropriate services.
+
 **Example**:
 
 ```
-@ComponentInterface(services = [TestService::class])
+@ComponentInterface(name="component", services = [TestService::class])
 interface TestComponent : com.serious.service.Component {
    ...
 }
 ```
+
+The property `name` is optional. If not supplied, the fully qualified name of the interface is used.
+
 
 A typical implementation derives from `AbstractComponent` and typically looks like this
 ```
@@ -110,7 +117,7 @@ The most important call is `val addresses: List<ChannelAddress>` where applicabl
 
 Every address consists of 
 * the channel name ( here "rest" )
-* a corresponding uri, used to establish a connection
+* a corresponding `URI`, used to establish a connection
 
 In the case above, we assume that a channel called "rest" is registered and that we expose services on the currently running port on the local host.
 
@@ -156,9 +163,10 @@ interface Channel : MethodInterceptor, InvocationHandler {
 ```
 Technically it is used as an invocation handler as part of the dynamic proxy logic.
 
+
 All channels are aware of a `ServiceAddress` which covers
-* the currently applicable service instances,
-and
+
+* the currently applicable service instances, and
 * the `URI`s that they expose.
 
 As in the section above service instances and `URI`s could deviate if we expose cluster addresses.
@@ -166,6 +174,7 @@ As in the section above service instances and `URI`s could deviate if we expose 
 It is up to a channel how to deal with multiple possible addresses. Implementations could allow client side load-balancing mechanisms or simply pick a random ( or first ) address.
 
 In any case channels are actively informed about topology changes, providing the newly computed service address, which gives them the chance to react accordingly ( e.g. picking a new address from the list if the old address has disappeared ) .
+
 ## Customizing channels
 
 Every channel usually offers possibilities for customizations while being constructed.
@@ -225,11 +234,10 @@ Here we can see, that a rest-specific method `roundRobin()` is used to influence
 
 The second rest-specific method `customize(builder: WebClient.Builder): WebClient.Builder`
 is used to influence the `WebClient` construction.
-## Implementing channels
-Channel implementations need to derive from `AbstractChannel` and are marked by the annotation `@RegisterChannel`.
 
+## Channel Implementations
 
-### RestChannel
+##+ RestChannel
 
 The class `RestChannel` defines a channel named "rest" which is based on the spring annotations and a `WebClient` as the technical building block. 
 It offers both synchronous and asynchronous message handling depending on the return values of methods ( e.g. `Flux`,`Mono` vs. literal types such as `String`.
@@ -262,7 +270,8 @@ interface URIProviderFactory {
 ```
 
 Concrete classes are:
-- `psd
+* `FirstMatchURIProvider` will always pick the first `URI`
+* `RoundRobinURIProvider` will iterate through the list 
 
 
 ### Dispatch Channel
@@ -286,7 +295,7 @@ interface ComponentRegistry {
     /**
      * deregister the specified component which has just shut down
      */
-    fun shutdown(descriptor: ComponentDescriptor<Component>)
+    fun deregister(descriptor: ComponentDescriptor<Component>)
 
     /**
      * return the list of registered service names
@@ -300,6 +309,8 @@ interface ComponentRegistry {
 }
 
 ```
+
+## ComponentRegistry implementations
 
 ## ConsulComponentRegistry
 
@@ -340,6 +351,7 @@ The class `Servicemanager` is the central class in order to access services. The
 * `acquireService` is used to fetch proxies for remote services. By adding the name of a preferred  channel, the use can pick between different possible implementations.
 
 ## Exception handling
+
 As all things that can go wrong, usually do :-) we have to take care of exception handling.
 
 First idea is that we have to differentiate between two types of exceptions:
@@ -347,6 +359,7 @@ First idea is that we have to differentiate between two types of exceptions:
 * expected exceptions
 
 Expected exceptions are part of the normal method contract and have to be dealt with on a functional level.
+
 **Example**:
 ```
 @ServiceInterface
@@ -362,25 +375,23 @@ Saving a `Foo` could lead to validation errors. In order to tell the system that
 
 Fatal exceptions are exceptions which we cannot foresee and deal with appropriately. 
 
-For fatal exceptions a hierarchy of classes are provided:
+For fatal exceptions a hierarchy of classes has been provided:
 ```
 FatalException
    ServerException
    CommunicationException 
 ```
 
-Fatal exception are all exceptions thrown by service calls in the same VM.
-
-Server exceptions originate from a remote service call.
-
-Communication exceptions originate from a failed remote call.
+* Fatal exception are all exceptions thrown by service calls in the same VM.
+* Server exceptions originate from a remote service call.
+* Communication exceptions originate from a failed remote call.
 
 The exception handling logic is integrated in the dynamic proxies that are responsible for executing method calls.
 
 The following logic applies for all caught exceptions:
-- if the exception is part of the signature, it is simply rethrown
-- all other exceptions are wrapped in the correct fatal exception class and rethrown. Before that a central exception manager is asked to handle them appropriately ( see next chapter ) 
-- fatal exceptions are rethrown since the were already handled
+* if the exception is part of the signature, it is simply rethrown
+* all other exceptions are wrapped in the correct fatal exception class and rethrown. Before that a central exception manager is asked to handle them appropriately ( see next chapter ) 
+* fatal exceptions are rethrown since the were already handled
 
 It is up the the individual channel implementations to implement this logic!
 
@@ -440,6 +451,7 @@ In this case, the null pointer is unwrapped and logged by three different method
 The infrastructure already declares a central exception manager instance as a component.
 
 Handlers can be added by declaring subclasses of `AbstractExceptionHandler` and adding a `@RegisterExceptionHandler` annotation.
+
 **Example**:
 ```
 @RegisterExceptionHandler
@@ -520,6 +532,8 @@ open class RestChannel(channelManager: ChannelManager, componentDescriptor: Comp
     }
 }
 ```
+
+Channel implementations need to derive from `AbstractChannel` and are marked by the annotation `@RegisterChannel` supplying the channel name.
 
 **setup**
 

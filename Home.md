@@ -1,5 +1,5 @@
 # Introduction
-This library is built upon spring ( core, mvc, cloud ) and tries to simplify the approach for typical architectures with distributed (micro)services that need to find and communicate with each other in a dynamic environment.
+This library is based on spring ( core, mvc, cloud ) and tries to simplify the approach for typical architectures with distributed (micro)services that need to find and communicate with each other in a dynamic environment.
 
 The basic design principle is to hide technical details - like concrete remoting technologies - and keep the programmer api as simple as possible. This is mainly done by heavily relying on dynamic proxies that internally take care about remoting while still keeping a clean and easy outside interface.
 

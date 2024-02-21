@@ -81,7 +81,7 @@ export class PublicPortalComponent extends AbstractFeature {
 }
 ```
 
-the decorator `@Feature` is applied to extract its properties that end up in the `manifest.json`
+the decorator `@Feature` is used to extract its properties that end up in the `manifest.json`
 
 ```json
 {
@@ -110,29 +110,29 @@ This file - as part of the microfrontend assets - is exactly the information rea
 
 Since we have already parsed and extracted meta-data from Angular code we can implement additional generators, that help to avoid writing boilerplate code. As part of the nx plugin, that primarily extracts the manifest.json, it will also
 * create a `webpack.config.js`
-* extract Angular routes, including the corresponding
-* Router modules for both the top-level application and all lazy child components.
+* create Angular routes, including the corresponding
+* router modules for both the top-level application and all lazy child components.
 
 Especially hardcoded routes where always a pain in my eyes, since they are hard to read and error-prone to write and completely
 contradict the idea of distributed components. Finally gone, puuu :-)
 
 ### Generic Portal
 
-In order to allow maximum flexibility in providing and supporting completely different clients, it is essential, that the main application frame ( or usually in technical terms, the shell ) is a purely technical component without knowing,
-what components it will exactly host. Required dependencies only relate to cross-functional topics suchs as authentication, i18n, etc.  
+In order to allow maximum flexibility in providing and supporting completely different clients, it is essential that the main application frame ( or usually in technical terms, the shell ) is a purely technical component without knowing what components it will exactly host. Required dependencies should only relate to mostly cross-functional topics such as authentication, i18n, etc.  
 
-As a consequence the ui frame is also a dynamic component, that will be supplied in form of a particular microfrontend.
+As a consequence the ui frame is also a _dynamic_ component, that will be supplied in form of a particular microfrontend.
 While the particular component will of course include some hardcoded logic, it makes sense to benefit as much as possible by utilizing metadata.
-For example the display of navigation items can be easily abstracted by iterating over the existing features according to some logic ( e.f. features with the tag "navigation" should appear in a navigation component )
+For example the display of navigation items can be easily abstracted by filtering the existing features according to some logic ( e.g. features with the tag "navigation" should appear in a navigation component )
 
 ### Shared Portal Components
 
 I never was a friend of using module federation just in order to allow guys to do whatever they want in a team ( starting with completely different technology stacks ). This is
-pure anarchy in my eyes and especially a waste of time and money.
-But there is more... Even with a single technology stack there are so many cross-functional use-cases that need to be solved in different areas, that it definitely makes sense to offer
-a framework layer on top of the low-level solutions in order to streamline, simplify and most importantly increase developer productivity and raise code quality.
+pure anarchy in my eyes and especially a waste of time and money. 😄 
+
+But there is more... Even with a single technology stack there are so many cross-functional use-cases that need to be solved in different areas, that it definitely makes sense to offer a framework layer on top of the low-level solutions in order to streamline, simplify and most importantly increase developer productivity and raise code quality.
+
 Part of the ( shared ) "portal" library deals with those use-cases by providing numerous solutions like
-* i18n solution
+* i18n
 * command pattern & command interceptors
 * shortcut handling
 * saving and restoring of states
@@ -152,6 +152,8 @@ As long as not used and requested, or i can apply the code in a project, none...
 What comes to my mind is at least:
 
 * migration to standalone components
+* native federation
+* esbuild
 * adding i18n and a more sophisticed ui ( searching, chapters, etc. ) to the help mechanism
 
 # Reference
@@ -174,21 +176,22 @@ The decorator `@Feature` marks components as feature elements. It defines the fo
 * `permissions` optional array of permissions that are required to activate this feature
 * `featureToggles` optional array of feature toggles that are required to activate this feature
 
-The backend currently doesn't interpret the last three properties!
+The backend currently doesn't interpret the last three properties, btw.!
 
 The corresponding nx plugin will find the decorators and extract the embedded properties.
 
 ## AbstractFeature
 
-All features must derive from a base class `AbstractFeature`. While it adds some lifecycle methods and stores the injector , its main purpose is to be able to identify access all active features
+All features must derive from a base class `AbstractFeature`. While it adds some lifecycle methods and stores the injector, its main purpose is to be able to identify access all active features
 during the runtime by linking features with their parents ( and vice versa ) resulting in an overall tree of features with one feature ( the portal itself ) as a root.
 
 In order to be able to inject the direct parent, the decorator `@Feature` additionally adds the necessary injector information.
 
 The implementation of features follow regular angular logic. In order to easily access common framework logic but avoid ugly class hierarchies, i have adopted mixins heavily.
-A mixin is a typescript mechanism helping to write reusable logic by achieving a kind of multiple inheritance.
+
+A _mixin_ is a typescript mechanism helping to write reusable logic by achieving a kind of multiple inheritance.
 Mixins are functions that can be included in the extends clause and more or less add a base class that is a result of the function call.
-The charm is that you can compose mixins by simpyl chaining the calls.
+The charm is that you can compose mixins by simply chaining the calls.
 
 **Example**:
 
@@ -198,28 +201,29 @@ export class TranslationEditorComponent extends WithState<TranslationState>()(Wi
 }
 ```
 
-This is really cool! :smile:
+How cool is that! :smile:
 
 In the following sections a numebr of mixins will be introduced, that can be applied to features. 
 
 ## Feature-Outlet
 
-The component `<feature-outlet>` is used to render a named feature by passing teh filly qualified name
+The component `<feature-outlet>` is used to render a named feature by passing the fully qualified name
 
-Example:
+**Example**:
+
 ```html
 <feature-outlet [feature]="portal.path"></feature-outlet>
 ```
 
 ## FeatureRegistry
 
-The singleton `FeatureRegistry` maintains all registered features during the runtime and can be used to find specific features by
+The singleton `FeatureRegistry` maintains all registered features during the runtime and can be used to find specific features via
 * `getFeature(id: string) : FeatureData` 
 * `findFeature(id: string): FeatureData | undefined`
 
 or the most flexible method `find() : FeatureFinder` that offers a fluent interface to filter features.
 
-Example:
+**Example**:
 
 ```ts
 const portals = featureRegistry.finder()
@@ -227,6 +231,7 @@ const portals = featureRegistry.finder()
   .withVisibility('private')
   .find()
 ```
+
 ### Security Module
 
 The module `SecurityModule` is used to configure three different aspects
@@ -304,7 +309,7 @@ export interface OIDCTicket extends Ticket {
 
 #### Authorization
 
-The class `Authorization` answers questions related to assigned permissions.
+The class `Authorization` answers questions related to granted permissions.
 ```ts
 /**
  * authorization answers questions about granted permissions
@@ -336,11 +341,6 @@ export interface Session<U = any, T extends Ticket = Ticket> {
      * the ticket
      */
     ticket : T;
-    /**
-     * the session locale
-     */
-    locale? : string;
-
     /**
      * any other properties
      */
@@ -439,7 +439,8 @@ export interface Deployment {
 
 All lazy routes have to be registered with the portal manager, since it will for example link feature information to the routes ( via the `data` property )
 
-The static method `registerLazyroutes` is called for this purpose.
+The static method `registerLazyRoutes` is called for this purpose.
+
 **Example**:
 ```
 @NgModule({
@@ -477,7 +478,7 @@ The service `LocaleManager` responsibility is to store the current ( and availab
 
 It is configured with the module `LocaleManager`
 
-Example:
+**Example**:
 
 ```
 LocaleModule.forRoot({
@@ -511,8 +512,8 @@ The priority is used to sort listeners ( smaller number are executed earlier )
 
 The main interface for translation purposes is `Translator`, that defines the main methods
 
-* **`translate(key : string, options?: any) : string`** <br/>translate the key given optional options for interpolation
-* **`translate$(key : string, options?: any) : Observable<string>`** <br/>translate the key given optional options for interpolation and return an observable
+* `translate(key : string, options?: any) : string` <br/>translate the key given optional options for interpolation
+* `translate$(key : string, options?: any) : Observable<string>` <br/>translate the key given optional options for interpolation and return an observable
 
 The internal logic relies on an i18n organization that separates between namespaces and names
 
@@ -522,14 +523,14 @@ A valid key contains a ':' that separates the two items
 
 As you can see, both namespace and names are '.'-separated paths.
 In reality ( also supported by an ui editor ) the name is only a pair of a name followed by a type.
+
 Supported types are
 * "label"<br/> the label
 * "tooltip"<br/> tooltips that can be used in combnation with buttons
 * "shortcut"<br/> localized shotrzcuts, e.g. "ctlr+z"
-*  "speech"<br/> associated speech command 
+* "speech"<br/> associated speech command 
 
-A translator needs a loader that is responsible for loading translations
-The interface is defined as
+A translator needs a loader that is responsible for loading translations which is defined as
 
 ```
 export abstract class I18nLoader {
@@ -543,10 +544,10 @@ export abstract class I18nLoader {
 ```
 
 Two implemenations are available
-*  `ServerTranslationLoader`<br/>a loader that will call a rest service
+* `ServerTranslationLoader`<br/>a loader that will call a rest service
 * `AssetTranslationLoader`<br/>a loader that will retrieve static i18n json files from the assets
 
-The module I18nModule is used to configure the translator
+The module `I18nModule` is used to configure the translator
 
 **Example**:
 
@@ -556,7 +557,7 @@ I18nModule.forRoot({
 }),
 ```
 
-The pipe `translate`can be used to integrate i18n in html templates
+The pipe `translate` can be used to integrate i18n in html templates
 
 **Example**:
 
@@ -580,7 +581,7 @@ Supported types for formatting options are "date" and "number" where the attribu
 
 ## Commands
 
-Commands is a pattern, that maps a specific functionality - in typescript, a simple method - to an object that will be responsible
+Commands is a pattern, that maps a specific functionality - in typescript: a simple method - to an object that will be responsible
 for the execution. 
 
 **Example**:
@@ -596,10 +597,10 @@ The big benefit is, that
 * the command is _stateful_ 
 
 and we can all of a sudden
-* add meta-data to the command object, that will influence execution logic
-* which is implemented in form of specific _interceptors_
+* add meta-data to the command object that will influence execution logic
+* implemented in form of specific _interceptors_
 
-Let's look at some ( implemented ) use-cases
+Let's look at some use-cases
 
 **Shortcuts**
 
@@ -616,14 +617,14 @@ will lookup available translations and fill related properties ("shortcut", "lab
 
 Commands are enabled or disabled. 
 
-Passing ``lock: "command"`` will deactivate the command as long as a previous execution has not returned.
-Think of a "Save" button that should be deactivated, if pressed in order to avoid multiple executions.
+Passing `lock: "command"` will deactivate the command as long as a previous execution has not returned.
+Think of a "Save" button that should be deactivated, if pressed, in order to avoid multiple executions.
 
 **UI Interaction**
 
-In the context of specific features, command execution can influence the component, by 
+In the context of specific features, command execution can influence the component by 
 * activating the busy cursor after a small delay, or
-* lock the complete view with an overlay and spinner
+* locking the complete view with an overlay and spinner
 
 **Other interceptors**
 
@@ -714,7 +715,6 @@ updateCommandState() {
 
 The mixin `WithDialogs` adds methods that let you open ( convenience ) dialogs easily.
 
-Example:
 **Example**:
 ```
 class AppComponent extends WithDialogs(AbstractFeature) {
@@ -724,7 +724,7 @@ class AppComponent extends WithDialogs(AbstractFeature) {
       return this.confirmationDialog()
         .title("Unsaved Changes")
         .message("Still close?")
-        .okCancel()
+        .okCancel() // it will look for portal.commands:ok/cancel translations
         .show()
         .subscribe(result => ...)
    }
@@ -737,7 +737,7 @@ The new methods are
 * `confirmationDialog() : ConfirmationDialogBuilder`<br/> returns a fluent interface to configure confirmation dialogs
 * `openDialog<T>(component: ComponentType<T>, configuration: any) : Observable<any>`<br/> is used to open a generic dialog
 
-The last method methods must be used instead of the angular method, since it needs add additional logic before openeing and after closing dialogs ( related to teh management shortcuts, etc. )
+The last method methods must be used instead of the angular method, since it needs add additional logic before openeing and after closing dialogs ( related to the management shortcuts, etc. )
 
 ## Configuration
 
@@ -747,7 +747,7 @@ Usually there are the Angular files "environment.ts" that contain parameters.
 Since this is not the only source, and we additionally would like to add some convenience methods for retrieving values, 
 a general configuration logic is implemented.
 
-The singleton `ConfigurationManager` implemented that will manage different sources and retriven values.
+The singleton `ConfigurationManager` is implemented that will manage different sources and can retrieve values.
 It is configured via
 
 ```
@@ -794,7 +794,7 @@ export interface ConfigurationSource {
     load(): Promise<any>
 }
 ```
-The only implementation so far is the `ValueConfigurationSource` which simply digetss the passed value
+The only implementation so far is the `ValueConfigurationSource` which simply digests the passed value
 
 ## Communication
 
@@ -868,7 +868,7 @@ export const environment = {
 
 ```
 
-The concrete implementation needs to be added in the provider section of the main moudle, e.g.
+The concrete implementation needs to be added in the provider section of the main module, e.g.
 ```ts
    providers: [{
       provide: EndpointLocator,
@@ -908,7 +908,7 @@ export class TranslationEditorComponent extends WithState<TranslationState>()(Ab
   
 ```
 
-While every component is responsible for its own state, the framework logic will assemble an overall json object containing the overall state.
+While every component is responsible for its own state, the framework logic will assemble an overall json object containing the overall state of the root component.
 
 **Example**: 
 
@@ -967,7 +967,7 @@ StateModule.forRoot({
 ),
 ```
 
-`LocalStorageStateStorage`is the only current implementation that simply used the local storage
+`LocalStorageStateStorage`is the only current implementation that simply uses the local storage
 
 Since all state objects form a tree, it is essential that all parents of stateful components are also stateful!
 
@@ -984,12 +984,13 @@ TracerModule.forRoot({
     paths: {
         "": TraceLevel.OFF,
         "portal": TraceLevel.FULL,
+        "session.oidc": TraceLevel.FULL,
         ...
     }
 }),
 ```
 
-individual log messages are created by
+individual log messages are created by calling
 
 **Example**:
 
@@ -1040,7 +1041,7 @@ export interface WithView {
     showMessage(message: string): void
 }
 ```
-As a side effect, specific command interceptors will be included that map the locking logic - busy curosr after 100ms, etc. - to the ui.
+As a side effect, specific command interceptors will be included that map the locking logic - busy cursor after 100ms, etc. - to the ui.
 
 # Showcase Setup
 
@@ -1109,6 +1110,10 @@ loader: {
 }
 ```
 
+You can already have a sneak peek by looking at the apps
+* [shell](https://github.com/coolsamson7/service/tree/main/modulefederation/apps/shell) 
+* [first-microfrontend](https://github.com/coolsamson7/service/tree/main/modulefederation/apps/first-microfront) 
+* [second-microfrontend](https://github.com/coolsamson7/service/tree/main/modulefederation/apps/second-microfront) 
 
-
+Have fun!
 

@@ -215,6 +215,8 @@ The component `<feature-outlet>` is used to render a named feature by passing th
 <feature-outlet [feature]="portal.path"></feature-outlet>
 ```
 
+This component will of course load all required lazy modules and remotes recusrively...
+
 ## FeatureRegistry
 
 The singleton `FeatureRegistry` maintains all registered features during the runtime and can be used to find specific features via
@@ -232,7 +234,7 @@ const portals = featureRegistry.finder()
   .find()
 ```
 
-### Security Module
+## Security Module
 
 The module `SecurityModule` is used to configure three different aspects
 
@@ -240,7 +242,7 @@ The module `SecurityModule` is used to configure three different aspects
 * **authorization**<br>answers questions about assigned permissions of the current user
 * **session management**<br>maintains the state of a session once a user is logged in.
 
-#### Authentication
+### Authentication
 
 The class `Authentication` covers the authentication process
 ```ts
@@ -307,7 +309,7 @@ export interface OIDCTicket extends Ticket {
 }
 ```
 
-#### Authorization
+### Authorization
 
 The class `Authorization` answers questions related to granted permissions.
 ```ts
@@ -327,7 +329,7 @@ export class Authorization {
 
 The default always returns true.
 
-#### Session management
+### Session management
 
 Once a user has logged in, a session is created that captures the relevant data in form of the user information and any other aspects.
 
@@ -461,7 +463,7 @@ Whenever the session state changes ( eg. login, logout ) the deployment has to b
 logout() {
     this.sessionManager.closeSession().subscribe(
         (session) => {
-            this.portalManager.loadDeployment(true).then(result =>
+            this.portalManager.loadDeployment(true /* merge with existing */).then(result =>
                 this.router.navigate(["/"])
             )
         })
@@ -526,8 +528,8 @@ In reality ( also supported by an ui editor ) the name is only a pair of a name 
 
 Supported types are
 * "label"<br/> the label
-* "tooltip"<br/> tooltips that can be used in combnation with buttons
-* "shortcut"<br/> localized shotrzcuts, e.g. "ctlr+z"
+* "tooltip"<br/> tooltips that can be used for example in combination with buttons
+* "shortcut"<br/> localized shortcuts, e.g. "ctlr+z"
 * "speech"<br/> associated speech command 
 
 A translator needs a loader that is responsible for loading translations which is defined as
@@ -579,6 +581,8 @@ Hello {me}, today is {today:date()}, and i cost {price:number(style: 'currency',
 Supported types for formatting options are "date" and "number" where the attributes are directly passed on to the
 `Intl.DateFormat` and `Intl.NumberFormat` respectively.
 
+Check the documentation for [DateFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat)  and [NumberFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat)
+
 ## Commands
 
 Commands is a pattern, that maps a specific functionality - in typescript: a simple method - to an object that will be responsible
@@ -591,12 +595,14 @@ for the execution.
       console.log("that's not exciting...")
    }
 ```
-OK, so far, so good.... executing `foo` is now part of a command.
+OK, so far, so good.... executing `foo` is now part of a command ( which will technically mean, btw. that the original method is replaced by a technical method that does the magic.
+
 The big benefit is, that
 
 * the command is _stateful_ 
 
 and we can all of a sudden
+
 * add meta-data to the command object that will influence execution logic
 * implemented in form of specific _interceptors_
 
@@ -710,6 +716,51 @@ updateCommandState() {
         ...
 }
 ```
+
+## Speech commands
+Another mixing `WithSpeechCommands` ( that requires a base class that supports commands ) is able to interpret the `speech` property of a command ( manually or retrieved via i18n )
+
+It requires a top-level module configuration
+```ts
+SpeechRecognitionModule.forRoot({
+   lang: 'de-DE', // the initial locale
+   continuous: true, // listen continuously
+   interimResults: false // only deliver final result, if any
+}),
+```
+
+The property can specify
+* combination of words, e.g. "say hello"
+* optional words, by parentheses, e.g. "hi (andi)"
+* placeholders, prefixed with a colon, e.g. "hi :dude"
+
+In case of placeholders, the command has to define an argument that will hold the named results
+
+**Example**:
+```ts
+  @Command({
+   speech: "hi :dude"
+  })
+  hi(args: any) {
+    console.log("hi " + args.dude)
+  }
+```
+
+In addition to the support for commands, a component can be used to support entry in input fields.
+
+**Example**:
+```html
+ <mat-form-field>
+    <mat-label>{{this.locales[i]}}</mat-label>
+    <input [(ngModel)]="value" id="id" [name]="id" matInput type="text" [voiceInput]="{'icon':  mic}"/>
+
+    <!-- a microfone -->
+
+    <microfone-icon matSuffix #mic>mic</microfone-icon>
+</mat-form-field>
+
+```
+The `<microfone-icon>` is a simple mat-icon with a little animation. I tried to integrate that in the `voiceInput` but was not successful and gave up after a while 😭 
 
 ## Dialogs
 

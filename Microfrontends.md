@@ -35,8 +35,8 @@ Tailored means, that different dynamic aspects - such as the current authorizati
 Since we usually have a certain login-logic, this process is executed twice for the initial portal and the portal after successful login.
 
 The following picture illustrates the idea
+![image](https://github.com/coolsamson7/service/assets/19403960/0c31ca4a-1b81-4978-90f6-b54a50a9c804)
 
-![img](https://github.com/coolsamson7/service/assets/19403960/a6ca4ae4-355a-43b5-9310-ec67440ac83a)
 
 ## Administration UI
 

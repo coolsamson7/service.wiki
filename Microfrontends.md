@@ -37,8 +37,7 @@ Since we usually have a certain login-logic, this process is executed twice for 
 The following picture illustrates the idea
 ![image](https://github.com/coolsamson7/service/assets/19403960/0c31ca4a-1b81-4978-90f6-b54a50a9c804)
 
-
-## Administration UI
+### Administration UI
 
 In order to get a feeling for the possibilities, here are some screenshots of the implemented UI. 
 
@@ -55,7 +54,7 @@ I18N administration
 <img width="968" alt="image" src="https://github.com/coolsamson7/service/assets/19403960/b8d1b4a5-1a8c-4524-9c7c-35dde844ae96">
 
 
-## Meta-Data
+### Meta-Data
 
 The overall logic is based on meta-data that describes the internal setup of a microfrontend.
 Since we don't want to duplicate data ( e.g. typescript code and json configuration files ), a nx plugin has been implemented that is able to parse angular files and extract the corresponding information in form of a `manifest.json`
@@ -510,7 +509,7 @@ interface OnLocaleChange {
 ```
 The priority is used to sort listeners ( smaller number are executed earlier )
 
-## Translator
+### Translator
 
 The main interface for translation purposes is `Translator`, that defines the main methods
 

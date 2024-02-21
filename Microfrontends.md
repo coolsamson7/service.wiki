@@ -34,8 +34,13 @@ When a client boots, it will get a tailored deployment configuration in a first 
 Tailored means, that different dynamic aspects - such as the current authorization context, feature flags, etc. ) are used to filter the set of available features / microfrontends.
 Since we usually have a certain login-logic, this process is executed twice for the initial portal and the portal after successful login.
 
-The following picture illustrates the idea
-![image](https://github.com/coolsamson7/service/assets/19403960/0c31ca4a-1b81-4978-90f6-b54a50a9c804)
+The following picture illustrates the idea and the timing
+
+![image](https://github.com/coolsamson7/service/assets/19403960/a7f5c57a-4091-4313-8646-867e763dbd35)
+
+* micro services register with the portal server 
+* the shell client requests a deployment configuration, and
+* renders the dynamic content
 
 ### Administration UI
 

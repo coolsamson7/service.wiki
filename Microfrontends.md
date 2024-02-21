@@ -38,6 +38,23 @@ The following picture illustrates the idea
 
 ![img](https://github.com/coolsamson7/service/assets/19403960/a6ca4ae4-355a-43b5-9310-ec67440ac83a)
 
+## Administration UI
+
+In order to get a feeling for the possibilities, here are some screenshots of the implemented UI. 
+
+List of registered  microfrontends
+
+<img width="915" alt="image" src="https://github.com/coolsamson7/service/assets/19403960/5b9b4fb0-d991-4139-b0f3-efa2e039d866">
+
+UI of a single microfrontend showing the top-level features
+
+<img width="965" alt="image" src="https://github.com/coolsamson7/service/assets/19403960/1baf3087-5268-4858-8e00-c60b8b26ed93">
+
+I18N administration
+
+<img width="968" alt="image" src="https://github.com/coolsamson7/service/assets/19403960/b8d1b4a5-1a8c-4524-9c7c-35dde844ae96">
+
+
 ## Meta-Data
 
 The overall logic is based on meta-data that describes the internal setup of a microfrontend.

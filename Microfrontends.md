@@ -1100,17 +1100,51 @@ export interface WithView {
 ```
 As a side effect, specific command interceptors will be included that map the locking logic - busy cursor after 100ms, etc. - to the ui.
 
-# Showcase Setup
+# Generators
 
-A mimimal showcase can be setup with a few clicks by using the corresponding plugins 
+## Portal Artifact Generator
 
-## Shell
-
-The main shell is generated with
-
+The generator
 ```
-npx nx generate microfrontend-shell-generator
+portal-artifact-generator 
 ```
+
+parses a project for the specific decorators and will generate different files:
+* `manifest.json` the extracted manifest
+* the webpack configuration
+* files containing routes, and
+* router modules ( yea yea...i know, need to switch )
+
+The logic concerning the naming of router modules is based on the original module names by simply adding "Router". 
+If we are talking about lazy modules, the information is taken from the `@Feature` itself
+
+**Example**: 
+
+```ts
+@Feature({
+  id: 'lazy-child',
+  parent: "some-parent",
+  router: {
+    lazyModule: "LazyChildModule"
+  }
+})
+```
+
+will create a module `LazyChildRouterModule`
+
+## Feature Generator
+
+```feature-generator```
+
+is used to generate new features. A number of checkboxes are available that will include different mixins.
+
+Please make sure, to rerun the artifact generator, since new features need to be visible in the other artifacts as well.
+
+## Shell Generator
+
+```shell-generator```
+
+generates a minimal shell project.
 
 While the most parameters - and the resulting project code - come from the standard angular application generator, it adds
 * `serverURL: string` the URL of the backend portal server 
@@ -1118,17 +1152,33 @@ While the most parameters - and the resulting project code - come from the stand
 * `generatePrivatePortal: boolean` if `true`, it will generate a feature the renders the frame of a private portal ( after successful login )
 
 The portals will simply render a toolbar containing feature links ( of features that are tagged with "navigation" ) and a corresponding router-outlet.
-A right aligned button "Login"/"Logout" will trigger the corresponding actions.
+A right aligned button "Login"/"Logout" will trigger the corresponding actions based on a dummy authentication.
 
 The only content of the shell component is a feature-outlet that references the corresponding portal feature. It will throw an exception, if the required features
 are not available.
 
-## Microfrontend
+## Microservice Generator
 
+```microservice-generator```
+
+generates a minimal microfrontend project. It adds the same additional parameters as the shell generator.
+
+# Showcase Setup
+
+A mimimal showcase can be setup with a few clicks by using the corresponding plugins 
+
+## Shell & Microfronten
+
+Generate the corresponding projects via the generators
+
+
+```
+npx nx generate microfrontend-shell-generator
+```
+and
 ```
 npx nx generate microfrontend-generator
 ```
-This generator allows exactly the same parameters.
 
 ## Running the portal server
 
@@ -1168,8 +1218,6 @@ loader: {
 ```
 
 Additional features can be added with the generator feature-generator.
-
-Please make sure to run the portal-artifact-generator additionally, since it has to recompute routing information and the manifest.
 
 You can already have a sneak peek by looking at the apps
 * [shell](https://github.com/coolsamson7/service/tree/main/modulefederation/apps/shell) 

@@ -199,7 +199,7 @@ The charm is that you can compose mixins by simply chaining the calls.
 
 **Example**:
 
-```
+```ts
 export class TranslationEditorComponent extends WithState<TranslationState>()(WithDialogs(WithSpeechCommands(WithCommands(AbstractFeature)))) {
    ...
 }
@@ -450,7 +450,7 @@ All lazy routes have to be registered with the portal manager, since it will for
 The static method `registerLazyRoutes` is called for this purpose.
 
 **Example**:
-```
+```ts
 @NgModule({
   imports: [
     RouterModule.forChild(PortalManager.registerLazyRoutes('first-microfront.private-portal', routes)),
@@ -488,7 +488,7 @@ It is configured with the module `LocaleManager`
 
 **Example**:
 
-```
+```ts
 LocaleModule.forRoot({
     locale: 'en-US',
     supportedLocales: ['en-US', 'de-DE'],
@@ -505,7 +505,7 @@ Listeners can be informed about changes by subscribing to
 * `subscribe(onLocaleChange : OnLocaleChange, priority  = 10) : () => void`
 
 where
-```
+```ts
 interface OnLocaleChange {
     /**
      * called whenever the current locale changes
@@ -540,7 +540,7 @@ Supported types are
 
 A translator needs a loader that is responsible for loading translations which is defined as
 
-```
+```ts
 export abstract class I18nLoader {
     /**
      * load the specified namespace
@@ -559,7 +559,7 @@ The module `I18nModule` is used to configure the translator
 
 **Example**:
 
-```
+```ts
 I18nModule.forRoot({
    loader: { type: ServerTranslationLoader }
 }),
@@ -595,7 +595,7 @@ Commands is a pattern, that maps a specific functionality - in typescript: a sim
 for the execution. 
 
 **Example**:
-```
+```ts
    @Command({})
    foo() {
       console.log("that's not exciting...")
@@ -663,14 +663,14 @@ The module `CommandModule` is used to configure the top-level interceptors
 
 **Example:**
 
-```
+```ts
 CommandModule.forRoot({
    interceptors: [interceptor_1, ..., interceptor_n]
 })
 ```
 
 where an interceptor is defined as
-```
+```ts
 /**
  * A <code>CommandInterceptor</code> is part of a chain of interceptors and can add execution logic as part of a command execution.
  */
@@ -695,7 +695,7 @@ export interface CommandInterceptor {
 
 The integration of commands is done by simply adding the appropriate mixin.
 
-```
+```ts
 class AppComponent extends WithCommands(AbstractFeature) {
    // commands
    
@@ -714,7 +714,7 @@ It will activate the decorator parsing and add the following methods
 Typically, the enabled status of commands is executed in a single place.
 
 **Example**:
-```
+```ts
 updateCommandState() {
    this
         .setCommandEnabled("save",   this.isDirty())
@@ -773,7 +773,7 @@ The `<microfone-icon>` is a simple mat-icon with a little animation. I tried to 
 The mixin `WithDialogs` adds methods that let you open ( convenience ) dialogs easily.
 
 **Example**:
-```
+```ts
 class AppComponent extends WithDialogs(AbstractFeature) {
    ...
    
@@ -807,13 +807,13 @@ a general configuration logic is implemented.
 The singleton `ConfigurationManager` is implemented that will manage different sources and can retrieve values.
 It is configured via
 
-```
+```ts
 ConfigurationModule.forRoot(...sources: ConfigurationSource[])
 
 ```
 
 **Example**:
-```
+```ts
 ConfigurationModule.forRoot(new ValueConfigurationSource(environment)), 
 
 ```
@@ -822,7 +822,7 @@ Here we simply integrate the existing environment.
 Retrieval is done by the `ConfigurationManager` method 
 
 **Example**:
-```
+```ts
 /**
    * get a configuration value
    * @param key the - possibly '.' separated - key
@@ -833,7 +833,7 @@ Retrieval is done by the `ConfigurationManager` method
 
 Configuration sources need to implement the interface 
 
-```
+```ts
 export interface ConfigurationSource {
     /**
      * return true, if the source is laoded, fals otherwise
@@ -941,7 +941,7 @@ The mixin `WithState` can be used to persist a component state and restore it wh
 
 **Example**:
 
-```
+```ts
 interface TranslationState {
   selectedNamespace?: string
   selectedMessage?: string
@@ -993,7 +993,7 @@ While every component is responsible for its own state, the framework logic will
 }
 ```
 This object will be persisted via an implementation of
-```
+```ts
 /**
  * a <code>StateStorage</code> is responsible to save and load states
  */
@@ -1017,7 +1017,7 @@ export abstract class StateStorage {
 which is configured in the module
 
 
-```
+```ts
 StateModule.forRoot({ 
    storage: LocalStorageStateStorage
    }
@@ -1034,7 +1034,7 @@ Tracing offers a simple logging mechanism for development purposes which will be
 
 After configuration of the corresponding module
 
-```
+```ts
 TracerModule.forRoot({
     enabled: environment.production !== true,
     trace: new ConsoleTrace('%d [%p]: %m %f\n'), // d(ate), l(evel), p(ath), m(message), f(rame)
@@ -1051,7 +1051,7 @@ individual log messages are created by calling
 
 **Example**:
 
-```
+```ts
 if (Tracer.ENABLED)
   Tracer.Trace('message-bus', TraceLevel.MEDIUM, 'broadcast topic {0}: {1}', message.topic, message.message);
 ```

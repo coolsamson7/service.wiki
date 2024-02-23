@@ -248,7 +248,9 @@ The module `SecurityModule` is used to configure three different aspects
 
 ### Authentication
 
-The class `Authentication` covers the authentication process
+The class `Authentication` covers the authentication process. It was designed so, that both "traditional" login flows are possible as well as token-based flows.
+
+
 ```ts
 /**
  * an authentication request consisting of - at least - the user and password
@@ -755,7 +757,7 @@ In addition to the support for commands, a component can be used to support entr
 **Example**:
 ```html
  <mat-form-field>
-    <mat-label>{{this.locales[i]}}</mat-label>
+    <mat-label>Label</mat-label>
     <input [(ngModel)]="value" id="id" [name]="id" matInput type="text" [voiceInput]="{'icon':  mic}"/>
 
     <!-- a microfone -->

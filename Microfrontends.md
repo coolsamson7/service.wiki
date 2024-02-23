@@ -1152,20 +1152,24 @@ If you check the corresponding Docker files, you will btw. see, how an automatic
 
 If you don't like the hustle, replace the line
 
-```json
+```ts
 loader: {
    server: {}
 }
 ```
 with
 
-```json
+```ts
 loader: {
    local: {
       remotes: ["http://<host>:<port>", ...]
    }
 }
 ```
+
+Additional features can be added with the generator feature-generator.
+
+Please make sure to run the portal-artifact-generator additionally, since it has to recompute routing information and the manifest.
 
 You can already have a sneak peek by looking at the apps
 * [shell](https://github.com/coolsamson7/service/tree/main/modulefederation/apps/shell) 

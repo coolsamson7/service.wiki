@@ -1152,17 +1152,17 @@ If you check the corresponding Docker files, you will btw. see, how an automatic
 
 If you don't like the hustle, replace the line
 
-```ts
+```json
 loader: {
-   server: {}"
+   server: {}
 }
 ```
 with
 
-```ts
+```json
 loader: {
    local: {
-      remotes: ["http://localhost:<port>", ...]
+      remotes: ["http://<host>:<port>", ...]
    }
 }
 ```

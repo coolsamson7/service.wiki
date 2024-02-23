@@ -591,8 +591,7 @@ Check the documentation for [DateFormat](https://developer.mozilla.org/en-US/doc
 
 ## Commands
 
-Commands is a pattern, that maps a specific functionality - in typescript: a simple method - to an object that will be responsible
-for the execution. 
+Commands is a design pattern, that maps a specific functionality - in typescript: a simple method - to a standalone object that will be responsible for the execution. 
 
 **Example**:
 ```ts
@@ -799,7 +798,7 @@ The last method methods must be used instead of the angular method, since it nee
 ## Configuration
 
 An application typically requires some configuration parameters passed from the outside, that control some internal aspects.
-Usually there are the Angular files "environment.ts" that contain parameters. 
+Usually there are the Angular files `environment.ts` that contain parameters. 
 
 Since this is not the only source, and we additionally would like to add some convenience methods for retrieving values, 
 a general configuration logic is implemented.
@@ -814,14 +813,12 @@ ConfigurationModule.forRoot(...sources: ConfigurationSource[])
 
 **Example**:
 ```ts
-ConfigurationModule.forRoot(new ValueConfigurationSource(environment)), 
-
+ConfigurationModule.forRoot(new ValueConfigurationSource(environment))
 ```
 Here we simply integrate the existing environment.
 
 Retrieval is done by the `ConfigurationManager` method 
 
-**Example**:
 ```ts
 /**
    * get a configuration value

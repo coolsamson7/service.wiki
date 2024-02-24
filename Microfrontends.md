@@ -137,6 +137,7 @@ But there is more... Even with a single technology stack there are so many cross
 
 Part of the ( shared ) "portal" library deals with those use-cases by providing numerous solutions like
 * i18n
+* configuration values
 * command pattern & command interceptors
 * shortcut handling
 * saving and restoring of states
@@ -161,6 +162,38 @@ What comes to my mind is at least:
 * adding i18n and a more sophisticed ui ( searching, chapters, etc. ) to the help mechanism
 
 # Reference
+
+## @Shell 
+
+Every microfrontend shell application needs to mark the top-level module with the decorator `@Shell` in order to give the nx plugin a hint, where to generate the route and routing module file.
+
+**Example**:
+```ts
+@Shell({
+  name: 'shell',
+})
+@NgModule({
+...
+})
+export class ShellModule {
+}
+```
+
+## @Microfrontend
+
+Every microfrontend application needs to mark the top-level module with the decorator `@Microfrontend` in order to give the nx plugin a hint, where to generate the route and routing module file.
+
+**Example**:
+```ts
+@Microfrontend({
+  name: 'microfrontend',
+})
+@NgModule({
+...
+})
+export class MicrofrontendModule {
+}
+```
 
 ## @Feature
 
@@ -475,6 +508,105 @@ logout() {
         })
 }
 ```
+
+### Error Handling
+
+The point of a reasonable error handling concept is to
+* capture as much context information as possible, and to 
+* have a flexible approach how to handle captured errors
+
+We try to solve both problems by having a pluggable or configurable approach how to introduce error handling logic and provide hooks into the angular logic which is the global error handler and interceptors in http and command execution.
+Let's start with the error handling logic.
+
+An internal class `ErrorManager` is responsible to maintain different error handlers and to dispatch to them in case of caught errors.
+Handlers are methods marked with a decorator `@HandleError`
+
+**Example**:
+
+```ts
+@Injectable({ providedIn: 'root' })
+export class ErrorHandler {
+  // handler
+
+  @HandleError()
+  handleString(error: string, context?: ErrorContext) {
+    // put logic here
+  }
+
+  @HandleError()
+  handleError(error: Error, context?: ErrorContext) {
+    // put logic here
+  }
+
+  ...
+}
+```
+
+The marked methods expect two methods
+* the error instance
+* an error context object
+
+The error manager will collect all registered handlers and will dispatch to the most applicable handler in the method
+```ts
+handle(error : any, errorContext? : ErrorContext)
+```
+Most applicable means that it will respect the provided types and the corresponding class hierarchy. If several handlers match ( in case of inherited error classes ) the handler can proceed to the next most applicable handler by calling 
+```ts
+ExceptionManager.proceed()
+``` 
+
+**Example**:
+```ts
+@HandleError()
+handleString(error: Error, context?: ErrorContext) {
+    // put logic here
+}
+
+@HandleError()
+handleError(error: CommunicationError, context?: ErrorContext) {
+    // put logic here
+
+   ExceptionManager.proceed() // call the first handler as well
+}
+```
+
+The context object captures additional information . It is defined as
+```ts
+export interface ErrorContext {
+    /**
+     * the chained {@link ErrorContext}
+     */
+    $next?: ErrorContext
+    /**
+     * the type of context
+     */
+    $type: string
+
+    /**
+     * any possible properties of this context
+     */
+    [prop: string]: unknown
+}
+```
+Two places are covered:
+* command execution
+* http call
+
+So if a command triggers a http call that fails, we can see the complete chain including the triggering command name and the http request object.
+
+The module `ErrorModule` needs to configure the classes that contribute handlers
+
+**Example**:
+```ts
+ ErrorModule.forRoot({
+    handler: [ErrorHandler] // can be any class...
+ }),
+```
+
+It will additional
+* insert an angular error handler that will delete to the error manager, and
+* insert the http interceptor that catches errors early 
+
 ## I18N
 
 Since a number of use-case require localization and the existing solutions ( e.g. transloco ) are way too bloated in my mind,

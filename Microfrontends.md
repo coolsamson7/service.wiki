@@ -106,10 +106,6 @@ the decorator `@Feature` is used to extract its properties that end up in the `m
   ]
 }
 ```
-If you are wondering about that properties....
-A standard logic of the microfrontend shell component is to render the portal frame based as well on meta-data.
-In this case depending on an (non)existing user-session, a feature will be rendered, that defines that tag "portal" and has a corresponding visibility property which is either "public" ( user is _not yet_ logged in ) or "private" ( user _is_ logged in )
-
 This file - as part of the microfrontend assets - is exactly the information read and maintained by the portal server.
 
 Since we have already parsed and extracted meta-data from Angular code we can implement additional generators, that help to avoid writing boilerplate code. As part of the nx plugin, that primarily extracts the manifest.json, it will also
@@ -216,6 +212,41 @@ The decorator `@Feature` marks components as feature elements. It defines the fo
 The backend currently doesn't interpret the last three properties, btw.!
 
 The corresponding nx plugin will find the decorators and extract the embedded properties.
+
+## @Folder
+
+We will typically make use of the provided feature meta-data in order to render dynamic navigation components.
+If applications get bigger, having all features on one level wouldn't make sense anymore.
+For this purpose we can define ( recursive ) folder structures that can be used in the runtime based on the decorator `@Folder` and the corresponding config interface
+
+```ts
+export interface FolderConfig {
+    name : string,
+    label? : string,
+    icon? : string,
+    parent? : string
+}
+```
+
+The `parent` property of a feature can now be linked to a folder structure in a second step.
+
+**Example**:
+```ts
+@Folder({
+    name: "microfrontends",
+    label: "Microfrontend Stuff",
+    icon: "home"
+})
+@Feature({
+    id: "microfrontend",
+    parent: "microfrontends",
+    labelKey: ["microfrontends.label"],
+})
+export class MicrofrontendFeature extends AbstractFeature {
+   ...
+}
+```
+
 
 ## AbstractFeature
 

@@ -252,7 +252,7 @@ The component `<feature-outlet>` is used to render a named feature by passing th
 <feature-outlet [feature]="portal.path"></feature-outlet>
 ```
 
-This component will of course load all required lazy modules and remotes recusrively...
+This component will of course load all required lazy modules and remotes recursively...
 
 ## FeatureRegistry
 
@@ -509,7 +509,7 @@ logout() {
 }
 ```
 
-### Error Handling
+## Error Handling
 
 The point of a reasonable error handling concept is to
 * capture as much context information as possible, and to 

@@ -228,7 +228,7 @@ export interface FolderConfig {
 }
 ```
 
-The `parent` property of a feature can now be linked to a folder structure in a second step.
+The `folder` property of a feature can now be linked to a folder structure in a second step.
 
 **Example**:
 ```ts
@@ -239,7 +239,7 @@ The `parent` property of a feature can now be linked to a folder structure in a 
 })
 @Feature({
     id: "microfrontend",
-    parent: "microfrontends",
+    folder: "microfrontends",
     labelKey: ["microfrontends.label"],
 })
 export class MicrofrontendFeature extends AbstractFeature {

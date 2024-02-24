@@ -196,6 +196,7 @@ export class MicrofrontendModule {
 The decorator `@Feature` marks components as feature elements. It defines the following properties
 
 * `id` the unique id within the microfrontend
+* `isDefault` is true, the '' route will redirect to this feature ( if none, the first feature will we picked according to the alphabetical sorting ) 
 * `parent` the optional parent id in case of hierarchical components / routes
 * `router` additional hints for the router. The embedded object can override the route path via the `path` property.
 * `label` optional label of the feature ( will defualt to the id if not provided )

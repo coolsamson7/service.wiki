@@ -634,6 +634,13 @@ The module `ErrorModule` needs to configure the classes that contribute handlers
  }),
 ```
 
+Additionaly the command module has to add the interceptor
+```ts
+CommandModule.forRoot({
+      interceptors: [..., CommandErrorInterceptor]
+}),
+```
+
 It will additional
 * insert an angular error handler that will delete to the error manager, and
 * insert the http interceptor that catches errors early 

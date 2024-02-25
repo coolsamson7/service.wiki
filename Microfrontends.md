@@ -551,21 +551,21 @@ We try to solve both problems by having a pluggable or configurable approach how
 Let's start with the error handling logic.
 
 An internal class `ErrorManager` is responsible to maintain different error handlers and to dispatch to them in case of caught errors.
-Handlers are methods marked with a decorator `@HandleError`
+Handlers are methods marked with a decorator `@ErrorHandler`
 
 **Example**:
 
 ```ts
 @Injectable({ providedIn: 'root' })
-export class ErrorHandler {
+export class CustomErrorHandler {
   // handler
 
-  @HandleError()
+  @ErrorHandler()
   handleString(error: string, context?: ErrorContext) {
     // put logic here
   }
 
-  @HandleError()
+  @ ErrorHandler()
   handleError(error: Error, context?: ErrorContext) {
     // put logic here
   }

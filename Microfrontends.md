@@ -621,8 +621,8 @@ export interface ErrorContext {
 }
 ```
 Two places are covered:
-* command execution
-* http call
+* command execution<br>type ist set to "command", the property "command" is set to the command name
+* http call<br>type is set to "http", the property "request" is set to the http request object
 
 So if a command triggers a http call that fails, we can see the complete chain including the triggering command name and the http request object.
 
@@ -645,6 +645,21 @@ CommandModule.forRoot({
 It will additional
 * insert an angular error handler that will delete to the error manager, and
 * insert the http interceptor that catches errors early 
+
+Once  we have the possibility to react differently on different error types we can define a number of base error classes, which can be used in error handling logic
+
+```ts
+Error
+   FatalError
+      ServerError
+      CommunicationError
+```
+
+* `FatalError`<br>base class for non expected and non handleable fatal errors
+* `CommunicationError*<br>error caused by the communication protocol
+* `ServerError`<br>error caused by a backend
+
+The http interceptor already transforms to the correct classes.
 
 ## I18N
 

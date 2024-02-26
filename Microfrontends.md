@@ -338,7 +338,7 @@ In order to have a common mechanism, where the appropriate information is extrac
 * type, method, and property decorators 
 * superclass relationships
 
-It of course relies on "reflect-metadata". Please make sure that the top-level entry point imports the library.
+It of course relies on the typescript metadata refection api; please make sure that the top-level entry point imports the "reflect-metadata" library.
 
 **Example**:
 

@@ -250,7 +250,7 @@ export class MicrofrontendFeature extends AbstractFeature {
 
 ## AbstractFeature
 
-All features must derive from a base class `AbstractFeature`. While it adds some lifecycle methods and stores the injector in the injector` property, its main purpose is to be able to identify access all active features
+All features must derive from a base class `AbstractFeature`. While it adds some lifecycle methods and stores the injector in the `injector` property, its main purpose is to be able to identify access all active features
 during the runtime by linking features with their parents ( and vice versa ) resulting in an overall tree of features with one feature ( the portal itself ) as a root.
 
 ```ts
@@ -328,9 +328,9 @@ const portals = featureRegistry.finder()
 
 ## TypeDescriptor
 
-Numerous places in the framework rely on 
+A number of places in the framework rely on 
 * decorators and
-* type information related to properties
+* type information related to properties or methods
 
 In order to have a common mechanism, where the appropriate information is extracted and retrieved the class `TypeDescriptor`  is implemented, that will analyze types and maintain the gathered information.
 * properties including type information
@@ -346,7 +346,7 @@ It of course relies on "reflect-metadata". Please make sure that the top-level e
 TypeDescriptor.forType(SomeType).getMethod("getFoo").returnType
 ```
 
-A a nice add-on, decorators can be implemented, that register "injection" possibilities, allowing for ( Spring-like ) injection possibilities.
+A a nice add-on, typescript decorators can be implemented, that register "injection" possibilities, allowing for ( Spring-like ) injections.
 
 **Example**: Injection of a configuration - here the environment property - values
 ```ts
@@ -355,6 +355,22 @@ class SomeClass {
    production:boolean = false
 }
 ``` 
+
+The implementation is straightforward. Let's look at the code.
+```ts
+export function Value(key: string, defaultValue: any = undefined): any {
+    return function (target: any, propertyKey: string) {
+        TypeDescriptor.forType(target.constructor)
+            // register the decorator
+            .addPropertyDecorator(target, propertyKey, Value as any)
+            // and add the injection logic
+            .addInjector(new InjectProperty(propertyKey, (injector: Injector) => injector.get(ConfigurationManager).get(key, defaultValue)))
+    }
+}
+```
+`InjectProperty` is responsible to set a property value given the passed function. 
+
+
 
 The decorator `Injected` injects an instance of the appropriate type.
 

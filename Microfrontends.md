@@ -124,7 +124,7 @@ As a consequence the ui frame is also a _dynamic_ component, that will be suppli
 While the particular component will of course include some hardcoded logic, it makes sense to benefit as much as possible by utilizing metadata.
 For example the display of navigation items can be easily abstracted by filtering the existing features according to some logic ( e.g. features with the tag "navigation" should appear in a navigation component )
 
-### Shared Portal Components
+### Shared Portal Library
 
 I never was a friend of using module federation just in order to allow guys to do whatever they want in a team ( starting with completely different technology stacks ). This is
 pure anarchy in my eyes and especially a waste of time and money. 😄 
@@ -248,11 +248,34 @@ export class MicrofrontendFeature extends AbstractFeature {
 }
 ```
 
-
 ## AbstractFeature
 
-All features must derive from a base class `AbstractFeature`. While it adds some lifecycle methods and stores the injector, its main purpose is to be able to identify access all active features
+All features must derive from a base class `AbstractFeature`. While it adds some lifecycle methods and stores the injector in the injector` property, its main purpose is to be able to identify access all active features
 during the runtime by linking features with their parents ( and vice versa ) resulting in an overall tree of features with one feature ( the portal itself ) as a root.
+
+```ts
+  parent?: AbstractFeature;
+  children: AbstractFeature[] = [];
+```
+
+The lifecycle methods allow you to add callbacks in the available Angular lifecycle phase. 
+
+**Example**:
+```ts
+class SomeFeature extends AbstractFeature {
+   constructor() {
+      this.onDestroy(() => {
+         ...
+      })
+   }
+  ...
+}
+```
+Available methods are:
+* `onInit(func: () => void) : void`
+* `afterViewInit(func: () => void) : void`
+* `afterContentInit(func: () => void) : void`
+* `onDestroy(func: () => void) : void`
 
 In order to be able to inject the direct parent, the decorator `@Feature` additionally adds the necessary injector information.
 
@@ -302,6 +325,47 @@ const portals = featureRegistry.finder()
   .withVisibility('private')
   .find()
 ```
+
+## TypeDescriptor
+
+Numerous places in the framework rely on 
+* decorators and
+* type information related to properties
+
+In order to have a common mechanism, where the appropriate information is extracted and retrieved the class `TypeDescriptor`  is implemented, that will analyze types and maintain the gathered information.
+* properties including type information
+* methods including type information
+* type, method, and property decorators 
+* superclass relationships
+
+It of course relies on "reflect-metadata". Please make sure that the top-level entry point imports the library.
+
+**Example**:
+
+```ts
+TypeDescriptor.forType(SomeType).getMethod("getFoo").returnType
+```
+
+A a nice add-on, decorators can be implemented, that register "injection" possibilities, allowing for ( Spring-like ) injection possibilities.
+
+**Example**: Injection of a configuration - here the environment property - values
+```ts
+class SomeClass {
+   @Value("production")
+   production:boolean = false
+}
+``` 
+
+The decorator `Injected` injects an instance of the appropriate type.
+
+The injections are executed by the `TypeDescriptor` method
+
+```ts
+ inject(target: T, injector: Injector): T
+``` 
+
+The base class `ÀbstractFeature` already includes this call!
+
 
 ## Security Module
 

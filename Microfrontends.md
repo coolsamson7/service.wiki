@@ -48,11 +48,11 @@ In order to get a feeling for the possibilities, here are some screenshots of th
 
 List of registered  microfrontends
 
-<img width="915" alt="image" src="https://github.com/coolsamson7/service/assets/19403960/5b9b4fb0-d991-4139-b0f3-efa2e039d866">
+![image](https://github.com/coolsamson7/service/assets/19403960/3716ba3c-8729-4605-b89e-3a283ca5d970)
 
 UI of a single microfrontend showing the top-level features
 
-<img width="965" alt="image" src="https://github.com/coolsamson7/service/assets/19403960/1baf3087-5268-4858-8e00-c60b8b26ed93">
+<img width="1151" alt="image" src="https://github.com/coolsamson7/service/assets/19403960/8e4dafd8-5532-4701-92a0-73b8bd05eb6c">
 
 I18N administration
 
@@ -247,6 +247,11 @@ export class MicrofrontendFeature extends AbstractFeature {
    ...
 }
 ```
+
+A multi-level navigation component is already part of the library, that will render something like that
+
+<img width="263" alt="image" src="https://github.com/coolsamson7/service/assets/19403960/f3008c1e-cc27-4afb-9bb8-11368792a050">
+
 
 ## AbstractFeature
 
@@ -1417,7 +1422,12 @@ While the most parameters - and the resulting project code - come from the stand
 The portals will simply render a toolbar containing feature links ( of features that are tagged with "navigation" ) and a corresponding router-outlet.
 A right aligned button "Login"/"Logout" will trigger the corresponding actions based on a dummy authentication.
 
-The only content of the shell component is a feature-outlet that references the corresponding portal feature. It will throw an exception, if the required features
+The only content of the shell component is a feature-outlet that references the corresponding portal feature. It should look this
+<img width="541" alt="image" src="https://github.com/coolsamson7/service/assets/19403960/e5581bf9-4123-41e9-aa6b-78fea1648542">
+
+
+
+It will throw an exception, if the required features
 are not available.
 
 ## Microservice Generator

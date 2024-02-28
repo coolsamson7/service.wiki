@@ -155,6 +155,8 @@ What comes to my mind is at least:
 * migration to standalone components
 * native federation
 * esbuild
+* enhanced data-model and corresponding ui, so we can configure named applications including a mapping to registered microfrontends including the possibility to handle different stages ( e.g. "test", "qa", ... ) and versions.
+* Applications and stages should offer a possibility to configure configuration values ( e.g. for backend URLs )    
 * adding i18n and a more sophisticed ui ( searching, chapters, etc. ) to the help mechanism
 
 # Reference

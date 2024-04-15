@@ -27,6 +27,8 @@ The meta-data will cover several aspects
 
 With this information, and an appropriate administrative tool, administrators are able to configure appropriate combinations of microservices and features that are visible in a portal.
 
+The missing part is the notion of an application, which more or less is a combination of micro-frontends. Both micro-frontends and applications are versioned, so that all different combinations in different version are supported.
+
 When a client boots, it will get a tailored deployment configuration in a first step, appropriate for an application in combination with a specific user, that will be interpreted by the runtime by
 * setting up the microfrontend remoting configuration, and
 * setting up the resulting router configuration
@@ -46,13 +48,23 @@ The following picture illustrates the idea and the timing
 
 In order to get a feeling for the possibilities, here are some screenshots of the implemented UI. 
 
-List of registered  microfrontends
+All microfrontends and shell applications need to be registered, in our case "microfrontend-1", "microfrontend-2" and the shell "shell"
 
-![image](https://github.com/coolsamson7/service/assets/19403960/3716ba3c-8729-4605-b89e-3a283ca5d970)
+The UI for a microfrontend will show basic meta-data and all top-level features
 
-UI of a single microfrontend showing the top-level features
+![image](https://github.com/coolsamson7/service/assets/19403960/bb50b169-099f-4e32-b434-fc4019c4be0a)
 
-<img width="1151" alt="image" src="https://github.com/coolsamson7/service/assets/19403960/8e4dafd8-5532-4701-92a0-73b8bd05eb6c">
+An "application" - in a specific version -  is the combination of different micro-frontends in different versions.
+
+![image](https://github.com/coolsamson7/service/assets/19403960/758f9dcd-f5e6-430c-9115-b84a8d919117)
+
+In addition to the micro-frontends we are able to configure environment-variables, in our case the backend url.
+
+Last but not least, we need to configure the related application version given a shell
+
+![image](https://github.com/coolsamson7/service/assets/19403960/d109b30d-f9c3-428f-bd3f-85870efc2a95)
+
+With this information, the configured shell will request the deployment configuration.
 
 I18N administration
 
@@ -154,9 +166,7 @@ What comes to my mind is at least:
 
 * migration to standalone components
 * native federation
-* esbuild
-* enhanced data-model and corresponding ui, so we can configure named applications including a mapping to registered microfrontends including the possibility to handle different stages ( e.g. "test", "qa", ... ) and versions.
-* Applications and stages should offer a possibility to configure configuration values ( e.g. for backend URLs )    
+* esbuild   
 * adding i18n and a more sophisticed ui ( searching, chapters, etc. ) to the help mechanism
 
 # Reference

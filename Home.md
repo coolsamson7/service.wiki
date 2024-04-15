@@ -40,7 +40,7 @@ A component
 
 Lets look a the interface declaration:
 
-```
+```kotlin
 interface Component : Service {
     /**
      * any startup code that will be executed on startup
@@ -74,7 +74,7 @@ The derived interface needs to be marked with the annotation `@ComponentInterfac
 
 **Example**:
 
-```
+```kotlin
 @ComponentInterface(name="component", services = [TestService::class])
 interface TestComponent : com.serious.service.Component {
    ...
@@ -85,7 +85,7 @@ The property `name` is optional. If not supplied, the fully qualified name of th
 
 
 A typical implementation derives from `AbstractComponent` and typically looks like this
-```
+```kotlin
 @ComponentHost(health = "/api/test-component/health")
 @RestController
 @RequestMapping(value = ["/api/test-component"])
@@ -133,7 +133,7 @@ A channel covers the technical protocol needed for a remote access of all servic
 ## Interface
 
 Here is the interface definition.
-```
+```kotlin
 interface Channel : MethodInterceptor, InvocationHandler {
      /**
       * return the supported [ComponentDescriptor]
@@ -185,7 +185,7 @@ Use-Cases are:
 * changing load-balancing mechanisms
 
 For this purpose, an interface `ChannelCustomizer` is available.
-```
+```kotlin
 interface ChannelCustomizer<T : Channel> {
     /**
      * return the corresponding channel class that this builder is responsible for
@@ -216,7 +216,7 @@ The customizers are registered by annotating an implementation with `@RegisterCh
 
 **Example**:  
 
-```
+```kotlin
 @RegisterChannelCustomizer(channel = RestChannel::class)
 class RestChannelCustomizer @Autowired constructor(channelManager: ChannelManager) : AbstractRestChannelCustomizer(channelManager) {
     // implement AbstractRestChannelBuilder
@@ -252,7 +252,7 @@ The following methods are exposed and can be called within the an `apply` method
 
 where a `URIProviderFactory ` is defined as:
 
-```
+```kotlin
 interface URIProviderFactory {
         /**
          * Create and return a [URIProvider] for the given address
@@ -286,7 +286,7 @@ The big advantage is that no additional annotations are required on interface le
 ## Interface
 
 The interface `ComponentRegistry` describes the required protocol for a registry that keeps track of components.
-```
+```kotlin
 /**
  * A `ComponentRegistry` is a registry for components.
  */
@@ -338,7 +338,7 @@ Once the configured web server has started it will begin by publishing local com
 ## API
 
 The main functions are:
-```
+```kotlin
   /**
      * create a service proxy which will call the local implementation
      *
@@ -382,7 +382,7 @@ First idea is that we have to differentiate between two types of exceptions:
 Expected exceptions are part of the normal method contract and have to be dealt with on a functional level.
 
 **Example**:
-```
+```kotlin
 @ServiceInterface
 internal interface TestService : Service {
     @Throws(ValidationException::class)
@@ -429,7 +429,7 @@ Every exception will pass 4 phases ( which are also the name of the methods ):
 * `wrap` wrapping an exception
 
 Let's look at an example:
-```
+```kotlin
 class TestHandler : ExceptionManager.Handler {
     // unwrap
 
@@ -474,7 +474,7 @@ The infrastructure already declares a central exception manager instance as a co
 Handlers can be added by declaring subclasses of `AbstractExceptionHandler` and adding a `@RegisterExceptionHandler` annotation.
 
 **Example**:
-```
+```kotlin
 @RegisterExceptionHandler
 class DefaultExceptionHandler : AbstractExceptionHandler() {
    fun log(e: Throwable) {
@@ -504,7 +504,7 @@ with the new map of service names and the corresponding list of available instan
 Let's take a look at some implementation details of the "rest" channel as a blueprint for other channels.
 
 Example:
-```
+```kotlin
 @RegisterChannel("rest")
 open class RestChannel(channelManager: ChannelManager, componentDescriptor: ComponentDescriptor<out Component>, address: ServiceAddress)
     : AbstractChannel(channelManager, componentDescriptor, address) {
@@ -586,7 +586,7 @@ Make sure that all technical exceptions are caught in a `try-catch` and delegate
 
 Example: 
 
-```
+```kotlin
  try {
     return ...
  }

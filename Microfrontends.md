@@ -1,10 +1,10 @@
-# Module Federation
+# Microfrontends
 
 ## Motivation & Goals
 
 So, why do we need another microfrontend project? The low-level technology ( e.g. module federation ) is pretty much established and there are lots of GitHub projects that demonstrate the basic features...
 
-Well... the most use-cases you can find apply remote configuration during compile-time and only lately so called "_dynamic_ module federation" at least show how to get rid of this restriction.
+Well... the most use-cases you can find hardwire remote configuration statically and only lately so called "_dynamic_ module federation" examples at least show how to get rid of this restriction.
 Those example usually end with a sentence "and here you will get a dynamic configuration from somewhere"
 
 This is exactly where we start here. This project is about a completely dynamic setup and infrastructure for microfrontend based applications including administration possibilities that allow you define what a specific user will actually see as an application.
@@ -25,16 +25,15 @@ The meta-data will cover several aspects
   * required feature flags
   * categories and tags that can be interpreted during the runtime
 
-With this information, and an appropriate administrative tool, administrators are able to configure appropriate combinations of microservices and features that are visible in a portal.
 
-The missing part is the notion of an application, which more or less is a combination of micro-frontends. Both micro-frontends and applications are versioned, so that all different combinations in different version are supported.
+The missing part is the notion of an _application_, which more or less is a combination of micro-frontends. Both micro-frontends and applications are versioned, so that all different combinations are supported.
 
-When a client boots, it will get a tailored deployment configuration in a first step, appropriate for an application in combination with a specific user, that will be interpreted by the runtime by
+With this information, and an appropriate administrative tool, administrators are able to configure appropriate combinations of microservices and features that are visible in a portal. As a client boots, it will get a tailored deployment configuration in a first step, appropriate for an application in combination with a specific user, that will be interpreted by the runtime by
 * setting up the microfrontend remoting configuration, and
 * setting up the resulting router configuration
 
 Tailored means, that different dynamic aspects - such as the current authorization context, feature flags, etc. ) are used to filter the set of available features / microfrontends.
-Since we usually have a certain login-logic, this process is executed twice for the initial portal and the portal after successful login.
+Since we usually have a certain login-logic, this process is executed multiple times, at least for the initial portal and the portal after successful login.
 
 The following picture illustrates the idea and the timing
 

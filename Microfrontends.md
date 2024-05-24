@@ -4,7 +4,7 @@
 
 So, why do we need another microfrontend project? The low-level technology ( e.g. module federation ) is pretty much established and there are lots of GitHub projects that demonstrate the basic features...
 
-Well... the most use-cases you can find hardwire remote configuration statically and only lately so called "_dynamic_ module federation" examples at least show how to get rid of this restriction.
+Well... the most use-cases you can find hardwired remote configurations and only lately so called "_dynamic_ module federation" examples at least show how to get rid of this restriction.
 Those example usually end with a sentence "and here you will get a dynamic configuration from somewhere"
 
 This is exactly where we start here. This project is about a completely dynamic setup and infrastructure for microfrontend based applications including administration possibilities that allow you define what a specific user will actually see as an application.
